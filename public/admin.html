@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDC아이파크몰 — 관리자</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#1B3A6B; --navy-dark:#102548; --navy-mid:#2C5090;
+    --sky:#4A9CC8; --sky-light:#7BBFDF; --sky-pale:#EBF5FB;
+    --charcoal:#2E2E2E; --charcoal-soft:#6B6B6B;
+    --white:#FFFFFF; --gray-bg:#F4F7FA; --gray-line:#DDE4EE;
+    --red:#C0392B; --green:#1E8449; --orange:#E65100;
+    --sidebar-w: 240px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--gray-bg);color:var(--charcoal);line-height:1.6;min-height:100vh;}
+
+  /* ── 로그인 화면 ── */
+  #login-screen{
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy-mid) 100%);
+  }
+  .login-box{
+    background:white;border-radius:20px;padding:48px 40px;
+    width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,0.25);
+  }
+  .login-logo{text-align:center;margin-bottom:32px;}
+  .login-logo-icon{
+    width:64px;height:64px;background:linear-gradient(135deg,var(--navy) 0%,var(--sky) 100%);
+    border-radius:16px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:24px;font-weight:900;color:white;margin-bottom:14px;
+  }
+  .login-logo h1{font-size:20px;font-weight:900;color:var(--navy);}
+  .login-logo p{font-size:13px;color:var(--charcoal-soft);margin-top:4px;}
+  .form-group{margin-bottom:18px;}
+  .form-group label{display:block;font-size:13px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+  .form-group input{
+    width:100%;padding:12px 16px;border:1.5px solid var(--gray-line);
+    border-radius:10px;font-size:14px;font-family:inherit;
+    transition:border-color 0.2s;outline:none;
+  }
+  .form-group input:focus{border-color:var(--sky);}
+  .login-btn{
+    width:100%;padding:14px;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);
+    color:white;border:none;border-radius:10px;font-size:15px;font-weight:700;
+    cursor:pointer;font-family:inherit;transition:all 0.2s;margin-top:8px;
+  }
+  .login-btn:hover{background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%);}
+  .login-err{background:#FEE8E8;color:var(--red);font-size:13px;padding:10px 14px;border-radius:8px;margin-top:14px;display:none;}
+
+  /* ── 어드민 레이아웃 ── */
+  #admin-app{display:none;min-height:100vh;}
+  .admin-layout{display:flex;min-height:100vh;}
+
+  /* 사이드바 */
+  .sidebar{
+    width:var(--sidebar-w);background:linear-gradient(180deg,var(--navy-dark) 0%,var(--navy) 100%);
+    position:fixed;top:0;left:0;height:100vh;display:flex;flex-direction:column;
+    z-index:100;transition:transform 0.3s;
+  }
+  .sidebar-logo{
+    padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo-icon{
+    width:40px;height:40px;background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%);
+    border-radius:10px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:15px;font-weight:900;color:white;margin-bottom:10px;
+  }
+  .sidebar-logo h2{font-size:14px;font-weight:700;color:white;line-height:1.4;}
+  .sidebar-logo span{font-size:11px;color:rgba(255,255,255,0.4);}
+  .sidebar-nav{flex:1;padding:16px 12px;overflow-y:auto;}
+  .nav-section-label{font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,0.3);
+    text-transform:uppercase;padding:0 8px;margin:16px 0 8px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+    color:rgba(255,255,255,0.65);font-size:13px;font-weight:500;cursor:pointer;
+    transition:all 0.2s;margin-bottom:2px;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.08);color:white;}
+  .nav-item.active{background:linear-gradient(135deg,rgba(74,156,200,0.3),rgba(74,156,200,0.15));
+    color:white;font-weight:700;border-left:3px solid var(--sky);}
+  .nav-item .nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+  .sidebar-footer{
+    padding:16px 20px;border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-user{font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;}
+  .sidebar-user strong{color:white;display:block;font-size:13px;margin-bottom:2px;}
+  .logout-btn{
+    width:100%;padding:9px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.6);
+    border:1px solid rgba(255,255,255,0.1);border-radius:8px;font-size:12px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all 0.2s;
+  }
+  .logout-btn:hover{background:rgba(192,57,43,0.2);border-color:rgba(192,57,43,0.4);color:#e74c3c;}
+
+  /* 메인 컨텐츠 */
+  .main-content{
+    margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-width:0;
+  }
+  .topbar{
+    background:white;border-bottom:1px solid var(--gray-line);
+    padding:0 32px;height:60px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar-title{font-size:16px;font-weight:700;color:var(--navy);}
+  .topbar-right{display:flex;align-items:center;gap:12px;}
+  .user-page-link{
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    color:var(--sky);text-decoration:none;padding:6px 14px;border:1.5px solid rgba(74,156,200,0.4);
+    border-radius:8px;transition:all 0.2s;
+  }
+  .user-page-link:hover{background:var(--sky);color:white;}
+  .page-body{padding:32px;flex:1;}
+
+  /* ── 탭 페이지 ── */
+  .tab-page{display:none;}
+  .tab-page.active{display:block;animation:fadeIn 0.3s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── 공통 카드 ── */
+  .page-header{margin-bottom:28px;}
+  .page-header h2{font-size:22px;font-weight:900;color:var(--navy);margin-bottom:6px;}
+  .page-header p{font-size:13px;color:var(--charcoal-soft);}
+  .card{background:white;border-radius:14px;border:1px solid var(--gray-line);
+    box-shadow:0 2px 8px rgba(27,58,107,0.04);}
+  .card-head{
+    padding:18px 24px;border-bottom:1px solid var(--gray-line);
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .card-head h3{font-size:15px;font-weight:700;color:var(--navy);}
+  .card-body{padding:0;}
+
+  /* ── 테이블 ── */
+  .admin-table{width:100%;border-collapse:collapse;font-size:13px;}
+  .admin-table thead th{
+    background:var(--gray-bg);color:var(--charcoal-soft);font-size:11px;font-weight:700;
+    letter-spacing:0.5px;text-transform:uppercase;padding:10px 16px;text-align:left;
+    border-bottom:1px solid var(--gray-line);
+  }
+  .admin-table tbody td{
+    padding:12px 16px;border-bottom:1px solid var(--gray-line);vertical-align:middle;
+  }
+  .admin-table tbody tr:last-child td{border-bottom:none;}
+  .admin-table tbody tr:hover td{background:#FAFBFE;}
+
+  /* ── 배지 ── */
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;}
+  .badge-d30{background:#FFF3E0;color:#E65100}
+  .badge-d21{background:#FFF8E1;color:#F57F17}
+  .badge-d14{background:#F3E5F5;color:#6A1B9A}
+  .badge-d7{background:#E8F5E9;color:#1B5E20}
+  .badge-blue{background:var(--sky-pale);color:var(--sky);}
+  .badge-red{background:#FEE8E8;color:var(--red);}
+  .badge-green{background:#E8F8F0;color:var(--green);}
+
+  /* ── 버튼 ── */
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 16px;
+    border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:all 0.2s;border:none;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);color:white;}
+  .btn-primary:hover{background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%);}
+  .btn-outline{background:transparent;border:1.5px solid var(--gray-line);color:var(--charcoal-soft);}
+  .btn-outline:hover{border-color:var(--sky);color:var(--sky);}
+  .btn-danger{background:transparent;border:1.5px solid rgba(192,57,43,0.3);color:var(--red);}
+  .btn-danger:hover{background:var(--red);color:white;}
+  .btn-sm{padding:5px 12px;font-size:12px;}
+
+  /* ── 모달 ── */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:1000;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    opacity:0;pointer-events:none;transition:opacity 0.2s;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:auto;}
+  .modal{
+    background:white;border-radius:16px;padding:32px;width:100%;max-width:560px;
+    box-shadow:0 24px 80px rgba(0,0,0,0.2);
+    transform:scale(0.95);transition:transform 0.2s;max-height:90vh;overflow-y:auto;
+  }
+  .modal-overlay.open .modal{transform:scale(1);}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .modal-header h3{font-size:17px;font-weight:700;color:var(--navy);}
+  .modal-close{
+    background:var(--gray-bg);border:none;width:32px;height:32px;border-radius:8px;
+    font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    transition:background 0.2s;
+  }
+  .modal-close:hover{background:var(--gray-line);}
+  .modal-field{margin-bottom:18px;}
+  .modal-field label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin-bottom:7px;}
+  .modal-field input,.modal-field select,.modal-field textarea{
+    width:100%;padding:10px 14px;border:1.5px solid var(--gray-line);
+    border-radius:9px;font-size:13px;font-family:inherit;outline:none;
+    transition:border-color 0.2s;resize:vertical;
+  }
+  .modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--sky);}
+  .modal-field textarea{min-height:80px;}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+
+  /* ── 토스트 ── */
+  .toast{
+    position:fixed;bottom:24px;right:24px;background:var(--navy);color:white;
+    padding:12px 20px;border-radius:10px;font-size:13px;font-weight:600;
+    z-index:9999;opacity:0;transform:translateY(10px);transition:all 0.3s;
+    pointer-events:none;display:flex;align-items:center;gap:8px;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+  .toast.success{background:var(--green);}
+  .toast.error{background:var(--red);}
+
+  /* ── 대시보드 카드 ── */
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+  .dash-card{
+    background:white;border-radius:14px;padding:22px;border:1px solid var(--gray-line);
+    box-shadow:0 2px 8px rgba(27,58,107,0.04);
+  }
+  .dash-card-icon{font-size:26px;margin-bottom:10px;}
+  .dash-card-num{font-size:28px;font-weight:900;color:var(--navy);margin-bottom:4px;}
+  .dash-card-label{font-size:12px;color:var(--charcoal-soft);}
+
+  /* ── 스펙 row 편집 ── */
+  .spec-rows-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;}
+  .spec-row-item{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;
+    background:var(--gray-bg);border-radius:9px;border:1px solid var(--gray-line);
+  }
+  .spec-row-item .sr-label{font-size:12px;font-weight:700;color:var(--charcoal-soft);width:120px;flex-shrink:0;}
+  .spec-row-item .sr-value{flex:1;font-size:13px;color:var(--charcoal);}
+  .spec-row-item .sr-accent{font-size:11px;color:var(--sky);font-weight:700;}
+  .spec-row-item input{
+    flex:1;padding:6px 10px;border:1.5px solid var(--gray-line);border-radius:7px;
+    font-size:13px;font-family:inherit;outline:none;
+  }
+  .spec-row-item input:focus{border-color:var(--sky);}
+
+  /* ── 반응형 ── */
+  .hamburger{
+    display:none;background:none;border:none;font-size:22px;cursor:pointer;padding:4px;
+  }
+  .sidebar-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:99;
+  }
+  @media(max-width:768px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .main-content{margin-left:0;}
+    .hamburger{display:block;}
+    .sidebar-overlay.open{display:block;}
+    .page-body{padding:20px 16px;}
+    .topbar{padding:0 16px;}
+    .admin-table{font-size:12px;}
+    .admin-table thead th,.admin-table tbody td{padding:9px 10px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 로그인 화면 ── -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">iP</div>
+      <h1>HDC아이파크몰</h1>
+      <p>관리자 로그인</p>
+    </div>
+    <div class="form-group">
+      <label>아이디</label>
+      <input type="text" id="login-id" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>비밀번호</label>
+      <input type="password" id="login-pw" placeholder="비밀번호 입력" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">로그인</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ── 관리자 앱 ── -->
+<div id="admin-app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <div class="admin-layout">
+
+    <!-- 사이드바 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="sidebar-logo-icon">iP</div>
+        <h2>HDC아이파크몰</h2>
+        <span>관리자 대시보드</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" onclick="goTab('dash')" data-tab="dash">
+          <span class="nav-icon">📊</span> 대시보드
+        </div>
+        <div class="nav-section-label">입점안내</div>
+        <div class="nav-item" onclick="goTab('steps')" data-tab="steps">
+          <span class="nav-icon">📋</span> 입점 프로세스
+        </div>
+        <div class="nav-item" onclick="goTab('docs')" data-tab="docs">
+          <span class="nav-icon">📄</span> 제출서류 목록
+        </div>
+        <div class="nav-section-label">광고·홍보물</div>
+        <div class="nav-item" onclick="goTab('app-web')" data-tab="app-web">
+          <span class="nav-icon">📱</span> 앱 / 웹 배너
+        </div>
+        <div class="nav-item" onclick="goTab('multivision')" data-tab="multivision">
+          <span class="nav-icon">🖥</span> 멀티비전
+        </div>
+        <div class="nav-item" onclick="goTab('did')" data-tab="did">
+          <span class="nav-icon">📺</span> DID
+        </div>
+        <div class="nav-item" onclick="goTab('sns')" data-tab="sns">
+          <span class="nav-icon">📲</span> SNS / 릴스
+        </div>
+        <div class="nav-item" onclick="goTab('hanging')" data-tab="hanging">
+          <span class="nav-icon">🎌</span> 행잉배너
+        </div>
+        <div class="nav-item" onclick="goTab('stand')" data-tab="stand">
+          <span class="nav-icon">🪧</span> 스탠드배너
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <strong id="sidebar-username">관리자</strong>
+          Administrator
+        </div>
+        <button class="logout-btn" onclick="doLogout()">🚪 로그아웃</button>
+      </div>
+    </aside>
+
+    <!-- 메인 -->
+    <div class="main-content">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="hamburger" onclick="openSidebar()">☰</button>
+          <span class="topbar-title" id="topbar-title">대시보드</span>
+        </div>
+        <div class="topbar-right">
+          <a href="/" target="_blank" class="user-page-link">🔗 사용자 페이지</a>
+        </div>
+      </div>
+
+      <div class="page-body">
+
+        <!-- ── 대시보드 ── -->
+        <div class="tab-page active" id="tab-dash">
+          <div class="page-header">
+            <h2>대시보드</h2>
+            <p>현재 등록된 가이드 데이터 현황입니다.</p>
+          </div>
+          <div class="dash-grid" id="dash-cards">
+            <div class="dash-card"><div class="dash-card-icon">📋</div><div class="dash-card-num" id="dash-steps">—</div><div class="dash-card-label">입점 프로세스 단계</div></div>
+            <div class="dash-card"><div class="dash-card-icon">📄</div><div class="dash-card-num" id="dash-docs">—</div><div class="dash-card-label">제출서류 항목</div></div>
+            <div class="dash-card"><div class="dash-card-icon">📢</div><div class="dash-card-num" id="dash-specs">—</div><div class="dash-card-label">광고 규격 항목</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>빠른 이동</h3></div>
+            <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+              <button class="btn btn-outline" onclick="goTab('steps')">📋 입점 프로세스 관리</button>
+              <button class="btn btn-outline" onclick="goTab('docs')">📄 제출서류 관리</button>
+              <button class="btn btn-outline" onclick="goTab('app-web')">📱 앱/웹 배너 관리</button>
+              <button class="btn btn-outline" onclick="goTab('multivision')">🖥 멀티비전 관리</button>
+              <button class="btn btn-outline" onclick="goTab('did')">📺 DID 관리</button>
+              <button class="btn btn-outline" onclick="goTab('sns')">📲 SNS/릴스 관리</button>
+              <button class="btn btn-outline" onclick="goTab('hanging')">🎌 행잉배너 관리</button>
+              <button class="btn btn-outline" onclick="goTab('stand')">🪧 스탠드배너 관리</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 입점 프로세스 ── -->
+        <div class="tab-page" id="tab-steps">
+          <div class="page-header">
+            <h2>입점 프로세스 관리</h2>
+            <p>각 단계의 제목, 설명, 제출 기한을 수정할 수 있습니다.</p>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>📋 프로세스 단계 목록</h3></div>
+            <div class="card-body">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px;">#</th>
+                    <th>단계 제목</th>
+                    <th style="width:130px;">기한</th>
+                    <th style="width:80px;">배지 유형</th>
+                    <th style="width:80px;">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="steps-tbody">
+                  <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--charcoal-soft);">로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 제출서류 ── -->
+        <div class="tab-page" id="tab-docs">
+          <div class="page-header">
+            <h2>제출서류 목록 관리</h2>
+            <p>서류별 제출 기한(D-30, D-21, D-14, D-7 등)을 수정할 수 있습니다.</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>📄 제출서류 목록</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="docs-filter" onchange="filterDocs()" style="padding:6px 12px;border:1.5px solid var(--gray-line);border-radius:8px;font-size:13px;font-family:inherit;outline:none;">
+                  <option value="">전체 카테고리</option>
+                  <option>계약 전</option>
+                  <option>계약서류</option>
+                  <option>행사 준비</option>
+                  <option>광고 소재</option>
+                  <option>시스템 등록</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width:90px;">카테고리</th>
+                    <th>서류명</th>
+                    <th>내용</th>
+                    <th style="width:80px;">기한</th>
+                    <th style="width:80px;">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="docs-tbody">
+                  <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--charcoal-soft);">로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 광고 규격 탭들 (동적 생성) ── -->
+        <div class="tab-page" id="tab-app-web">
+          <div class="page-header"><h2>앱 / 웹 배너 규격 관리</h2><p>메인 배너, 상세페이지, 섬네일의 규격 정보를 수정합니다.</p></div>
+          <div id="specs-app-web"></div>
+        </div>
+        <div class="tab-page" id="tab-multivision">
+          <div class="page-header"><h2>멀티비전 규격 관리</h2><p>패션관 3F/6F, 더 센터의 규격 정보를 수정합니다.</p></div>
+          <div id="specs-multivision"></div>
+        </div>
+        <div class="tab-page" id="tab-did">
+          <div class="page-header"><h2>DID 규격 관리</h2><p>가로형/세로형 DID 규격 정보를 수정합니다.</p></div>
+          <div id="specs-did"></div>
+        </div>
+        <div class="tab-page" id="tab-sns">
+          <div class="page-header"><h2>SNS / 릴스 규격 관리</h2><p>정방형 및 9:16 릴스 규격 정보를 수정합니다.</p></div>
+          <div id="specs-sns"></div>
+        </div>
+        <div class="tab-page" id="tab-hanging">
+          <div class="page-header"><h2>행잉배너 규격 관리</h2><p>카페거리, 아프리움, 리빙파크 행잉배너 규격을 수정합니다.</p></div>
+          <div id="specs-hanging_banner"></div>
+        </div>
+        <div class="tab-page" id="tab-stand">
+          <div class="page-header"><h2>스탠드배너 규격 관리</h2><p>롤업 스탠드배너 규격 정보를 수정합니다.</p></div>
+          <div id="specs-stand_banner"></div>
+        </div>
+
+      </div><!-- /page-body -->
+    </div><!-- /main-content -->
+  </div><!-- /admin-layout -->
+</div><!-- /admin-app -->
+
+<!-- ── 모달 : 프로세스 편집 ── -->
+<div class="modal-overlay" id="modal-step">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>입점 프로세스 단계 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-step')">✕</button>
+    </div>
+    <div class="modal-field">
+      <label>단계 제목</label>
+      <input type="text" id="step-title">
+    </div>
+    <div class="modal-field">
+      <label>설명</label>
+      <textarea id="step-desc" rows="4"></textarea>
+    </div>
+    <div class="modal-field">
+      <label>제출 기한 표시 텍스트</label>
+      <input type="text" id="step-deadline" placeholder="예: D-30 이전, 행사 당일">
+    </div>
+    <div class="modal-field">
+      <label>배지 색상</label>
+      <select id="step-badge">
+        <option value="blue">파란색 (정보)</option>
+        <option value="red">빨간색 (마감)</option>
+        <option value="green">초록색 (완료/당일)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-step')">취소</button>
+      <button class="btn btn-primary" onclick="saveStep()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 모달 : 서류 편집 ── -->
+<div class="modal-overlay" id="modal-doc">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>제출서류 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-doc')">✕</button>
+    </div>
+    <div class="modal-field">
+      <label>카테고리</label>
+      <select id="doc-category">
+        <option>계약 전</option>
+        <option>계약서류</option>
+        <option>행사 준비</option>
+        <option>광고 소재</option>
+        <option>시스템 등록</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>서류명</label>
+      <input type="text" id="doc-name">
+    </div>
+    <div class="modal-field">
+      <label>내용</label>
+      <textarea id="doc-content" rows="3"></textarea>
+    </div>
+    <div class="modal-field">
+      <label>제출 기한 텍스트</label>
+      <input type="text" id="doc-deadline-label" placeholder="예: D-30, D-14, D-7">
+    </div>
+    <div class="modal-field">
+      <label>기한 배지 스타일</label>
+      <select id="doc-deadline-class">
+        <option value="d30">D-30 (주황색)</option>
+        <option value="d21">D-21 (노란색)</option>
+        <option value="d14">D-14 (보라색)</option>
+        <option value="d7">D-7 (초록색)</option>
+      </select>
+    </div>
+    <div class="modal-field">
+      <label>링크 URL (선택)</label>
+      <input type="text" id="doc-link-url" placeholder="https://...">
+    </div>
+    <div class="modal-field">
+      <label>링크 텍스트 (선택)</label>
+      <input type="text" id="doc-link-text" placeholder="🔗 사이트">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-doc')">취소</button>
+      <button class="btn btn-primary" onclick="saveDoc()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 모달 : 규격 Row 편집 ── -->
+<div class="modal-overlay" id="modal-spec-row">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>규격 항목 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-spec-row')">✕</button>
+    </div>
+    <div class="modal-field">
+      <label>항목 이름 (Label)</label>
+      <input type="text" id="sr-label" placeholder="예: 해상도, 파일 형식">
+    </div>
+    <div class="modal-field">
+      <label>값 (Value)</label>
+      <input type="text" id="sr-value" placeholder="예: 1920 × 1080 px">
+    </div>
+    <div class="modal-field">
+      <label>강조 표시 (파란색)</label>
+      <select id="sr-accent">
+        <option value="0">일반</option>
+        <option value="1">강조 (파란색)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-spec-row')">취소</button>
+      <button class="btn btn-primary" onclick="saveSpecRow()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 규격 헤더 편집 모달 ── -->
+<div class="modal-overlay" id="modal-spec-header">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>규격 헤더 수정</h3>
+      <button class="modal-close" onclick="closeModal('modal-spec-header')">✕</button>
+    </div>
+    <div class="modal-field">
+      <label>항목명</label>
+      <input type="text" id="sh-name">
+    </div>
+    <div class="modal-field">
+      <label>부제 설명</label>
+      <input type="text" id="sh-sub">
+    </div>
+    <div class="modal-field">
+      <label>아이콘 텍스트</label>
+      <input type="text" id="sh-icon" placeholder="예: M, D, T">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-spec-header')">취소</button>
+      <button class="btn btn-primary" onclick="saveSpecHeader()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 토스트 ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = ''
+let token = localStorage.getItem('admin_token') || ''
+let currentStepId = null
+let currentDocId = null
+let currentSpecRowId = null
+let currentSpecHeaderId = null
+let allDocs = []
+
+// ── 초기화 ──────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (token) {
+    verifyToken()
+  }
+  document.getElementById('login-pw').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin()
+  })
+})
+
+async function verifyToken() {
+  try {
+    const res = await apiFetch('/api/auth/verify')
+    if (res.valid) {
+      showApp(res.user.username)
+    } else {
+      token = ''
+      localStorage.removeItem('admin_token')
+    }
+  } catch {
+    token = ''
+    localStorage.removeItem('admin_token')
+  }
+}
+
+// ── 로그인 ───────────────────────────────────────
+async function doLogin() {
+  const username = document.getElementById('login-id').value.trim()
+  const password = document.getElementById('login-pw').value
+  const errEl = document.getElementById('login-err')
+  errEl.style.display = 'none'
+
+  if (!username || !password) {
+    errEl.textContent = '아이디와 비밀번호를 입력하세요.'
+    errEl.style.display = 'block'
+    return
+  }
+
+  try {
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      errEl.textContent = data.error || '로그인 실패'
+      errEl.style.display = 'block'
+      return
+    }
+    token = data.token
+    localStorage.setItem('admin_token', token)
+    showApp(data.username)
+  } catch {
+    errEl.textContent = '서버 오류가 발생했습니다.'
+    errEl.style.display = 'block'
+  }
+}
+
+function showApp(username) {
+  document.getElementById('login-screen').style.display = 'none'
+  document.getElementById('admin-app').style.display = 'block'
+  document.getElementById('sidebar-username').textContent = username
+  loadDashboard()
+  loadSteps()
+  loadDocs()
+  loadAdSpecs('app_web', 'app-web')
+  loadAdSpecs('multivision', 'multivision')
+  loadAdSpecs('did', 'did')
+  loadAdSpecs('sns', 'sns')
+  loadAdSpecs('hanging_banner', 'hanging_banner')
+  loadAdSpecs('stand_banner', 'stand_banner')
+}
+
+function doLogout() {
+  token = ''
+  localStorage.removeItem('admin_token')
+  document.getElementById('admin-app').style.display = 'none'
+  document.getElementById('login-screen').style.display = 'flex'
+}
+
+// ── API 헬퍼 ──────────────────────────────────────
+async function apiFetch(url, options = {}) {
+  const res = await fetch(`${API}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+      ...(options.headers || {})
+    }
+  })
+  if (res.status === 401) {
+    doLogout()
+    throw new Error('인증 만료')
+  }
+  return res.json()
+}
+
+// ── 탭 전환 ──────────────────────────────────────
+const tabTitles = {
+  dash:'대시보드', steps:'입점 프로세스 관리', docs:'제출서류 관리',
+  'app-web':'앱 / 웹 배너 규격', multivision:'멀티비전 규격',
+  did:'DID 규격', sns:'SNS / 릴스 규격', hanging:'행잉배너 규격', stand:'스탠드배너 규격'
+}
+
+function goTab(tab) {
+  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+  document.getElementById(`tab-${tab}`).classList.add('active')
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active')
+  document.getElementById('topbar-title').textContent = tabTitles[tab] || tab
+  closeSidebar()
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open')
+  document.getElementById('sidebar-overlay').classList.add('open')
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open')
+  document.getElementById('sidebar-overlay').classList.remove('open')
+}
+
+// ── 대시보드 ──────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [steps, docs, specs] = await Promise.all([
+      fetch(`${API}/api/checkin/steps`).then(r=>r.json()),
+      fetch(`${API}/api/checkin/documents`).then(r=>r.json()),
+      fetch(`${API}/api/adspec`).then(r=>r.json()),
+    ])
+    document.getElementById('dash-steps').textContent = Array.isArray(steps) ? steps.length : '—'
+    document.getElementById('dash-docs').textContent = Array.isArray(docs) ? docs.length : '—'
+    document.getElementById('dash-specs').textContent = Array.isArray(specs) ? specs.length : '—'
+  } catch {}
+}
+
+// ── 입점 프로세스 ──────────────────────────────────
+async function loadSteps() {
+  const res = await fetch(`${API}/api/checkin/steps`)
+  const steps = await res.json()
+  const tbody = document.getElementById('steps-tbody')
+  if (!steps.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--charcoal-soft);">데이터 없음</td></tr>'
+    return
+  }
+  tbody.innerHTML = steps.map(s => `
+    <tr>
+      <td><strong style="color:var(--navy);">${s.step_order}</strong></td>
+      <td>
+        <div style="font-weight:600;color:var(--charcoal);margin-bottom:3px;">${s.title}</div>
+        <div style="font-size:12px;color:var(--charcoal-soft);max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.description}</div>
+      </td>
+      <td><span class="badge badge-${s.badge_type}">${s.deadline_label}</span></td>
+      <td><span class="badge badge-${s.badge_type}" style="font-size:10px;">${s.badge_type}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="openStepModal(${JSON.stringify(s).replace(/"/g,'&quot;')})">✏️ 수정</button>
+      </td>
+    </tr>
+  `).join('')
+}
+
+function openStepModal(step) {
+  currentStepId = step.id
+  document.getElementById('step-title').value = step.title
+  document.getElementById('step-desc').value = step.description
+  document.getElementById('step-deadline').value = step.deadline_label
+  document.getElementById('step-badge').value = step.badge_type
+  openModal('modal-step')
+}
+
+async function saveStep() {
+  const body = {
+    title: document.getElementById('step-title').value.trim(),
+    description: document.getElementById('step-desc').value.trim(),
+    deadline_label: document.getElementById('step-deadline').value.trim(),
+    badge_type: document.getElementById('step-badge').value
+  }
+  if (!body.title || !body.deadline_label) { showToast('제목과 기한을 입력하세요.', 'error'); return }
+
+  await apiFetch(`/api/checkin/steps/${currentStepId}`, { method: 'PUT', body: JSON.stringify(body) })
+  closeModal('modal-step')
+  showToast('✅ 입점 프로세스가 수정되었습니다.', 'success')
+  loadSteps()
+  loadDashboard()
+}
+
+// ── 제출서류 ──────────────────────────────────────
+async function loadDocs() {
+  const res = await fetch(`${API}/api/checkin/documents`)
+  allDocs = await res.json()
+  renderDocs(allDocs)
+}
+
+function filterDocs() {
+  const cat = document.getElementById('docs-filter').value
+  const filtered = cat ? allDocs.filter(d => d.category === cat) : allDocs
+  renderDocs(filtered)
+}
+
+function renderDocs(docs) {
+  const tbody = document.getElementById('docs-tbody')
+  if (!docs.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--charcoal-soft);">데이터 없음</td></tr>'
+    return
+  }
+  tbody.innerHTML = docs.map(d => `
+    <tr>
+      <td><span style="font-size:11px;font-weight:700;color:var(--navy);">${d.category}</span></td>
+      <td>
+        <div style="font-weight:600;color:var(--charcoal);margin-bottom:2px;">${d.doc_name}</div>
+        ${d.link_url ? `<a href="${d.link_url}" target="_blank" style="font-size:11px;color:var(--sky);">${d.link_text || '링크'}</a>` : ''}
+      </td>
+      <td style="font-size:12px;color:var(--charcoal-soft);max-width:220px;">${d.doc_content}</td>
+      <td><span class="badge badge-${d.deadline_class}">${d.deadline_label}</span></td>
+      <td>
+        <button class="btn btn-sm btn-outline" onclick="openDocModal(${JSON.stringify(d).replace(/"/g,'&quot;')})">✏️ 수정</button>
+      </td>
+    </tr>
+  `).join('')
+}
+
+function openDocModal(doc) {
+  currentDocId = doc.id
+  document.getElementById('doc-category').value = doc.category
+  document.getElementById('doc-name').value = doc.doc_name
+  document.getElementById('doc-content').value = doc.doc_content
+  document.getElementById('doc-deadline-label').value = doc.deadline_label
+  document.getElementById('doc-deadline-class').value = doc.deadline_class
+  document.getElementById('doc-link-url').value = doc.link_url || ''
+  document.getElementById('doc-link-text').value = doc.link_text || ''
+  openModal('modal-doc')
+}
+
+async function saveDoc() {
+  const body = {
+    category: document.getElementById('doc-category').value,
+    doc_name: document.getElementById('doc-name').value.trim(),
+    doc_content: document.getElementById('doc-content').value.trim(),
+    deadline_label: document.getElementById('doc-deadline-label').value.trim(),
+    deadline_class: document.getElementById('doc-deadline-class').value,
+    link_url: document.getElementById('doc-link-url').value.trim(),
+    link_text: document.getElementById('doc-link-text').value.trim()
+  }
+  if (!body.doc_name || !body.deadline_label) { showToast('서류명과 기한을 입력하세요.', 'error'); return }
+
+  await apiFetch(`/api/checkin/documents/${currentDocId}`, { method: 'PUT', body: JSON.stringify(body) })
+  closeModal('modal-doc')
+  showToast('✅ 제출서류가 수정되었습니다.', 'success')
+  loadDocs()
+}
+
+// ── 광고 규격 ──────────────────────────────────────
+async function loadAdSpecs(channel, containerId) {
+  const res = await fetch(`${API}/api/adspec/channel/${channel}`)
+  const specs = await res.json()
+  const container = document.getElementById(`specs-${containerId}`)
+  if (!container) return
+  if (!specs.length) {
+    container.innerHTML = '<div style="padding:24px;color:var(--charcoal-soft);">데이터 없음</div>'
+    return
+  }
+  container.innerHTML = specs.map(spec => renderSpecCard(spec, channel, containerId)).join('')
+}
+
+function renderSpecCard(spec, channel, containerId) {
+  const rowsHtml = (spec.rows || []).map(row => `
+    <tr>
+      <td style="font-size:12px;color:var(--charcoal-soft);width:130px;">${row.label}</td>
+      <td>
+        <span style="font-weight:600;color:${row.is_accent ? 'var(--sky)' : 'var(--charcoal)'};">${row.value}</span>
+        ${row.is_accent ? '<span style="font-size:10px;color:var(--sky);margin-left:6px;">★ 강조</span>' : ''}
+      </td>
+      <td style="width:80px;">
+        <button class="btn btn-sm btn-outline" onclick="openSpecRowModal(${JSON.stringify(row).replace(/"/g,'&quot;')}, '${channel}', '${containerId}')">✏️</button>
+      </td>
+    </tr>
+  `).join('')
+
+  return `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-head">
+        <div>
+          <h3>${spec.item_name}</h3>
+          <div style="font-size:12px;color:var(--charcoal-soft);margin-top:2px;">${spec.item_sub || ''}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="openSpecHeaderModal(${JSON.stringify(spec).replace(/"/g,'&quot;')}, '${channel}', '${containerId}')">✏️ 헤더 수정</button>
+      </div>
+      <div class="card-body">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:130px;">항목</th>
+              <th>값</th>
+              <th style="width:80px;">관리</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `
+}
+
+function openSpecRowModal(row, channel, containerId) {
+  currentSpecRowId = row.id
+  currentSpecRowChannel = channel
+  currentSpecRowContainerId = containerId
+  document.getElementById('sr-label').value = row.label
+  document.getElementById('sr-value').value = row.value
+  document.getElementById('sr-accent').value = String(row.is_accent)
+  openModal('modal-spec-row')
+}
+
+let currentSpecRowChannel = ''
+let currentSpecRowContainerId = ''
+
+async function saveSpecRow() {
+  const body = {
+    label: document.getElementById('sr-label').value.trim(),
+    value: document.getElementById('sr-value').value.trim(),
+    is_accent: parseInt(document.getElementById('sr-accent').value)
+  }
+  if (!body.label || !body.value) { showToast('항목 이름과 값을 입력하세요.', 'error'); return }
+
+  await apiFetch(`/api/adspec/row/${currentSpecRowId}`, { method: 'PUT', body: JSON.stringify(body) })
+  closeModal('modal-spec-row')
+  showToast('✅ 규격 항목이 수정되었습니다.', 'success')
+  loadAdSpecs(currentSpecRowChannel, currentSpecRowContainerId)
+}
+
+let currentSpecHeaderChannel = ''
+let currentSpecHeaderContainerId = ''
+
+function openSpecHeaderModal(spec, channel, containerId) {
+  currentSpecHeaderId = spec.id
+  currentSpecHeaderChannel = channel
+  currentSpecHeaderContainerId = containerId
+  document.getElementById('sh-name').value = spec.item_name
+  document.getElementById('sh-sub').value = spec.item_sub || ''
+  document.getElementById('sh-icon').value = spec.icon_text || ''
+  openModal('modal-spec-header')
+}
+
+async function saveSpecHeader() {
+  const body = {
+    item_name: document.getElementById('sh-name').value.trim(),
+    item_sub: document.getElementById('sh-sub').value.trim(),
+    icon_text: document.getElementById('sh-icon').value.trim()
+  }
+  if (!body.item_name) { showToast('항목명을 입력하세요.', 'error'); return }
+
+  await apiFetch(`/api/adspec/${currentSpecHeaderId}`, { method: 'PUT', body: JSON.stringify(body) })
+  closeModal('modal-spec-header')
+  showToast('✅ 규격 헤더가 수정되었습니다.', 'success')
+  loadAdSpecs(currentSpecHeaderChannel, currentSpecHeaderContainerId)
+}
+
+// ── 모달 ───────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open')
+  document.body.style.overflow = ''
+}
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open')
+    document.body.style.overflow = ''
+  }
+})
+
+// ── 토스트 ─────────────────────────────────────────
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast')
+  t.textContent = msg
+  t.className = `toast ${type} show`
+  setTimeout(() => t.classList.remove('show'), 3000)
+}
+</script>
+</body>
+</html>

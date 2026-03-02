@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDC아이파크몰 행사(팝업) 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B3A6B;
+    --navy-dark: #102548;
+    --navy-mid: #2C5090;
+    --sky: #4A9CC8;
+    --sky-light: #7BBFDF;
+    --sky-pale: #EBF5FB;
+    --charcoal: #2E2E2E;
+    --charcoal-soft: #6B6B6B;
+    --white: #FFFFFF;
+    --gray-bg: #F4F7FA;
+    --gray-line: #DDE4EE;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Noto Sans KR',sans-serif; background:var(--white); color:var(--charcoal); line-height:1.6; }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display:none; min-height:100vh; }
+  .page.active { display:block; animation:fadeIn 0.35s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── TOP NAV (서브페이지) ── */
+  .sub-nav {
+    position:sticky; top:0; z-index:200;
+    background:rgba(255,255,255,0.97); backdrop-filter:blur(12px);
+    border-bottom:2px solid var(--navy); padding:0 24px;
+  }
+  .sub-nav-inner {
+    max-width:1000px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between; height:60px;
+  }
+  .sub-nav-title { font-size:15px; font-weight:700; color:var(--navy); }
+  .home-btn {
+    display:inline-flex; align-items:center; gap:7px;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);
+    color:white; border:none; font-size:13px; font-weight:700;
+    padding:8px 18px; border-radius:8px; cursor:pointer;
+    font-family:inherit; transition:all 0.2s; text-decoration:none;
+  }
+  .home-btn:hover { background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%); transform:translateY(-1px); }
+
+  /* ── MAIN PAGE ── */
+  .main-hero {
+    background-color:var(--navy-dark);
+    background-image:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy) 55%,var(--navy-mid) 100%);
+    padding:80px 24px 64px; position:relative; overflow:hidden;
+  }
+  .main-hero::before { content:''; position:absolute; top:-80px; right:-60px; width:480px; height:480px; background:radial-gradient(circle,rgba(74,156,200,0.2) 0%,transparent 68%); border-radius:50%; }
+  .main-hero::after  { content:''; position:absolute; bottom:-80px; left:5%; width:300px; height:300px; background:radial-gradient(circle,rgba(74,156,200,0.1) 0%,transparent 70%); border-radius:50%; }
+  .hero-top-line { position:absolute; top:0; left:0; right:0; height:4px; background:var(--sky); }
+  .main-hero-inner { max-width:1000px; margin:0 auto; position:relative; z-index:1; }
+  .hero-badge { display:inline-flex; align-items:center; gap:6px; background:rgba(74,156,200,0.25); border:1px solid rgba(74,156,200,0.5); color:#C8E8F5; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:5px 14px; border-radius:20px; text-transform:uppercase; margin-bottom:20px; }
+  .main-hero h1 { font-size:clamp(26px,4.5vw,50px); font-weight:900; color:#fff; line-height:1.2; margin-bottom:14px; letter-spacing:-1.5px; }
+  .main-hero h1 span { color:var(--sky-light); }
+  .main-hero p { font-size:15px; color:rgba(255,255,255,0.65); max-width:520px; line-height:1.8; }
+  .hero-logo-row { margin-top:32px; }
+  .hero-logo-box { display:inline-flex; align-items:center; gap:12px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:11px 20px; }
+  .hero-logo-icon { width:36px; height:36px; background:var(--sky); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:white; }
+  .hero-logo-name { font-size:15px; font-weight:700; color:white; }
+  .hero-logo-label { font-size:11px; color:rgba(255,255,255,0.5); }
+
+  /* ── MAIN MENU CARDS ── */
+  .main-menu { max-width:1000px; margin:0 auto; padding:64px 24px 80px; }
+  .main-menu-label { font-size:11px; font-weight:700; letter-spacing:2px; color:var(--sky); text-transform:uppercase; margin-bottom:10px; }
+  .main-menu-title { font-size:clamp(20px,3vw,28px); font-weight:900; color:var(--navy); margin-bottom:36px; letter-spacing:-0.5px; }
+  .menu-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px; }
+
+  .menu-card {
+    background:white; border:1.5px solid var(--gray-line); border-radius:18px;
+    padding:32px 28px; cursor:pointer; text-decoration:none;
+    display:flex; flex-direction:column; gap:0;
+    transition:all 0.28s; box-shadow:0 3px 12px rgba(27,58,107,0.06);
+    position:relative; overflow:hidden;
+  }
+  .menu-card::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:4px;
+    background:linear-gradient(90deg,var(--navy),var(--sky));
+    transform:scaleX(0); transform-origin:left; transition:transform 0.3s ease;
+  }
+  .menu-card:hover { box-shadow:0 12px 36px rgba(74,156,200,0.2); border-color:var(--sky); transform:translateY(-4px); }
+  .menu-card:hover::after { transform:scaleX(1); }
+
+  .menu-card-num {
+    width:52px; height:52px; margin-bottom:20px;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--sky) 100%);
+    border-radius:14px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; font-weight:900; color:white;
+  }
+  .menu-card-title { font-size:18px; font-weight:900; color:var(--navy); margin-bottom:10px; letter-spacing:-0.3px; }
+  .menu-card-desc { font-size:13px; color:var(--charcoal-soft); line-height:1.75; margin-bottom:18px; }
+  .menu-card-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px; }
+  .mtag { font-size:11px; font-weight:600; padding:4px 11px; border-radius:20px; background:var(--sky-pale); color:var(--sky); }
+  .menu-card-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%);
+    color:white; font-size:13px; font-weight:700;
+    padding:11px 22px; border-radius:9px; border:none;
+    cursor:pointer; font-family:inherit; transition:all 0.2s; align-self:flex-start;
+    margin-top:auto;
+  }
+  .menu-card:hover .menu-card-btn { background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%); }
+
+  /* ── SUB PAGE CONTENT ── */
+  .sub-content { max-width:1000px; margin:0 auto; padding:48px 24px 80px; }
+
+  /* 섹션 구분 */
+  .content-section { margin-bottom:56px; }
+  .content-section-label { font-size:11px; font-weight:700; letter-spacing:2px; color:var(--sky); text-transform:uppercase; margin-bottom:8px; }
+  .content-section-title { font-size:clamp(18px,3vw,26px); font-weight:900; color:var(--navy); margin-bottom:10px; letter-spacing:-0.5px; }
+  .content-section-desc { font-size:14px; color:var(--charcoal-soft); margin-bottom:28px; line-height:1.7; }
+  .divider { border:none; border-top:1px solid var(--gray-line); margin:44px 0; }
+
+  /* ── STEP FLOW ── */
+  .step-flow { display:flex; flex-direction:column; }
+  .step-item { display:flex; gap:18px; align-items:flex-start; }
+  .step-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+  .step-num { width:42px; height:42px; background:linear-gradient(135deg,var(--navy) 0%,var(--sky) 100%); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; color:white; position:relative; z-index:1; }
+  .step-line { width:2px; flex:1; min-height:28px; background:var(--gray-line); margin:4px 0; }
+  .step-item:last-child .step-line { display:none; }
+  .step-body { background:white; border:1px solid var(--gray-line); border-radius:12px; padding:18px 22px; flex:1; margin-bottom:10px; transition:all 0.2s; }
+  .step-body:hover { border-color:rgba(74,156,200,0.4); box-shadow:0 4px 16px rgba(27,58,107,0.08); }
+  .step-title { font-size:15px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  .step-desc { font-size:13px; color:var(--charcoal-soft); line-height:1.75; }
+  .step-badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; margin-top:8px; }
+  .badge-red { background:#FEE8E8; color:#C0392B; }
+  .badge-blue { background:var(--sky-pale); color:var(--sky); }
+  .badge-green { background:#E8F8F0; color:#1E8449; }
+
+  /* ── DOC TABLE ── */
+  .doc-table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--gray-line); box-shadow:0 2px 8px rgba(27,58,107,0.05); }
+  .doc-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .doc-table thead th { background:var(--navy); color:white; padding:12px 15px; text-align:left; font-size:12px; font-weight:600; white-space:nowrap; }
+  .doc-table tbody td { padding:12px 15px; border-bottom:1px solid var(--gray-line); vertical-align:top; line-height:1.6; }
+  .doc-table tbody tr:last-child td { border-bottom:none; }
+  .doc-table tbody tr:hover td { background:var(--sky-pale); }
+  .cat-cell { font-weight:700; color:var(--navy); white-space:nowrap; }
+  .dl-badge { display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:20px; white-space:nowrap; }
+  .d30{background:#FFF3E0;color:#E65100} .d21{background:#FFF8E1;color:#F57F17}
+  .d14{background:#F3E5F5;color:#6A1B9A} .d7{background:#E8F5E9;color:#1B5E20}
+  .link-btn { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:600; color:var(--sky); text-decoration:none; padding:3px 9px; border:1px solid rgba(74,156,200,0.4); border-radius:6px; transition:all 0.2s; }
+  .link-btn:hover { background:var(--sky); color:white; }
+
+  /* ── INFO CARDS ── */
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+  .info-card { background:white; border:1px solid var(--gray-line); border-radius:13px; padding:20px; transition:all 0.2s; }
+  .info-card:hover { border-color:rgba(74,156,200,0.4); box-shadow:0 4px 16px rgba(27,58,107,0.08); transform:translateY(-2px); }
+  .info-card-icon { font-size:22px; margin-bottom:10px; }
+  .info-card-title { font-size:14px; font-weight:700; color:var(--navy); margin-bottom:7px; }
+  .info-card-body { font-size:13px; color:var(--charcoal-soft); line-height:1.75; }
+  .info-card-hl { font-size:12px; font-weight:600; color:var(--sky); margin-top:10px; padding:7px 11px; background:var(--sky-pale); border-radius:7px; }
+
+  /* ── SPEC CARDS ── */
+  .card-grid { display:grid; gap:14px; }
+  .card-grid-2 { grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); }
+  .card-grid-3 { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+  .card { background:var(--white); border:1px solid var(--gray-line); border-radius:13px; padding:22px; transition:all 0.25s; box-shadow:0 2px 8px rgba(27,58,107,0.04); }
+  .card:hover { box-shadow:0 8px 24px rgba(74,156,200,0.14); border-color:rgba(74,156,200,0.4); transform:translateY(-2px); }
+  .spec-card { background:white; border:1px solid var(--gray-line); border-radius:13px; overflow:hidden; box-shadow:0 2px 8px rgba(27,58,107,0.05); transition:all 0.25s; }
+  .spec-card:hover { box-shadow:0 8px 24px rgba(74,156,200,0.14); border-color:rgba(74,156,200,0.35); transform:translateY(-2px); }
+  .spec-head { background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy-mid) 100%); padding:15px 18px; display:flex; align-items:center; gap:11px; }
+  .spec-head-icon { width:34px; height:34px; background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; color:white; font-weight:900; flex-shrink:0; }
+  .spec-head-title { font-size:14px; font-weight:700; color:white; }
+  .spec-head-sub { font-size:11px; color:rgba(255,255,255,0.5); }
+  .spec-body { padding:18px; }
+  .spec-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--gray-line); font-size:13px; }
+  .spec-row:last-child { border-bottom:none; padding-bottom:0; }
+  .spec-lbl { color:var(--charcoal-soft); }
+  .spec-val { font-weight:600; color:var(--charcoal); }
+  .spec-val.acc { color:var(--sky); }
+  .loc-badge { display:inline-flex; align-items:center; gap:5px; background:var(--sky-pale); color:var(--navy); font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px; margin-bottom:9px; border:1px solid rgba(74,156,200,0.25); }
+
+  /* ── FONT SHOWCASE ── */
+  .font-showcase { background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy) 100%); border-radius:14px; padding:30px; margin-bottom:22px; }
+  .font-lbl { font-size:11px; color:rgba(255,255,255,0.35); letter-spacing:2px; margin-bottom:14px; }
+  .font-disp { font-size:clamp(22px,3.5vw,38px); font-weight:900; color:white; margin-bottom:10px; }
+  .font-nm { font-size:13px; color:var(--sky-light); font-weight:600; }
+  .font-weights { display:flex; gap:20px; margin-top:18px; flex-wrap:wrap; }
+  .fw-item { display:flex; flex-direction:column; gap:3px; }
+  .fw-sample { font-size:17px; color:white; }
+  .fw-label { font-size:11px; color:rgba(255,255,255,0.35); }
+
+  /* ── RULE ── */
+  .rule-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:14px; }
+  .rule-item { background:white; border:1px solid var(--gray-line); border-radius:12px; padding:18px; transition:all 0.2s; }
+  .rule-item:hover { border-color:rgba(74,156,200,0.4); box-shadow:0 4px 14px rgba(27,58,107,0.07); }
+  .rule-num { width:26px; height:26px; background:linear-gradient(135deg,var(--navy) 0%,var(--sky) 100%); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:white; margin-bottom:10px; }
+  .rule-title { font-size:14px; font-weight:700; margin-bottom:7px; color:var(--navy); }
+  .rule-body { font-size:13px; color:var(--charcoal-soft); line-height:1.7; }
+  .rule-ex { margin-top:10px; background:var(--sky-pale); border-radius:7px; padding:9px 12px; font-size:12px; font-weight:600; color:var(--charcoal); border-left:3px solid var(--sky); }
+
+  /* ── DOWNLOAD ── */
+  .dl-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+  .dl-card { background:var(--white); border:1px solid var(--gray-line); border-radius:13px; padding:22px; display:flex; flex-direction:column; gap:14px; transition:all 0.25s; }
+  .dl-card:hover { border-color:var(--sky); box-shadow:0 8px 24px rgba(74,156,200,0.12); transform:translateY(-2px); }
+  .dl-icon { font-size:30px; }
+  .dl-title { font-size:14px; font-weight:700; color:var(--navy); }
+  .dl-sub { font-size:12px; color:var(--charcoal-soft); }
+  .dl-btn { display:inline-flex; align-items:center; gap:7px; background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 100%); color:white; border:none; font-size:13px; font-weight:600; padding:9px 16px; border-radius:8px; cursor:pointer; text-decoration:none; transition:all 0.2s; font-family:inherit; }
+  .dl-btn:hover { background:linear-gradient(135deg,var(--sky) 0%,var(--sky-light) 100%); }
+  .dl-btn-o { background:transparent; border:1.5px solid var(--gray-line); color:var(--charcoal-soft); }
+  .dl-btn-o:hover { border-color:var(--sky); color:var(--sky); background:transparent; }
+
+  /* ── ALERT ── */
+  .alert { border-radius:11px; padding:16px 20px; font-size:13px; margin-top:20px; display:flex; gap:11px; align-items:flex-start; }
+  .alert.blue { background:var(--sky-pale); border:1px solid rgba(74,156,200,0.3); color:var(--navy); }
+  .alert.yellow { background:#FFFDE7; border:1px solid #FFD600; color:#795548; }
+  .alert-icon { font-size:17px; flex-shrink:0; margin-top:1px; }
+  .alert-text { line-height:1.7; }
+
+  /* ── CHECKLIST ── */
+  .checklist-box { background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy) 100%); border-radius:14px; padding:28px; position:relative; overflow:hidden; margin-top:40px; }
+  .checklist-box::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--sky) 0%,var(--sky-light) 100%); }
+  .checklist-lbl { font-size:11px; color:rgba(255,255,255,0.35); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .checklist-title { font-size:17px; font-weight:700; color:white; margin-bottom:18px; }
+  .checklist-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+  .check-item { background:rgba(255,255,255,0.06); border-radius:9px; padding:12px; font-size:13px; color:rgba(255,255,255,0.75); display:flex; align-items:flex-start; gap:9px; }
+  .check-mark { color:var(--sky-light); font-size:15px; flex-shrink:0; }
+
+  /* ── 로딩 스켈레톤 ── */
+  .skeleton { background:linear-gradient(90deg,var(--gray-line) 25%,var(--gray-bg) 50%,var(--gray-line) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; border-radius:6px; height:16px; }
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+  /* ── FOOTER ── */
+  .main-footer { background:linear-gradient(135deg,var(--navy-dark) 0%,var(--navy) 100%); padding:48px 24px; text-align:center; color:rgba(255,255,255,0.4); font-size:13px; position:relative; }
+  .main-footer::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--sky) 0%,var(--sky-light) 100%); }
+
+  @media(max-width:640px) {
+    .main-hero { padding:64px 20px 52px; }
+    .main-menu { padding:44px 20px 60px; }
+    .sub-content { padding:32px 20px 60px; }
+    .menu-card { padding:24px 20px; }
+    .sub-nav-title { font-size:13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     PAGE 0 : 메인 홈
+══════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="main-hero">
+    <div class="hero-top-line"></div>
+    <div class="main-hero-inner">
+      <div class="hero-badge">● Brand Partner Official Guide 2025</div>
+      <h1>HDC아이파크몰<br><span>행사(팝업) 가이드</span></h1>
+      <p>아이파크몰 입점 브랜드 담당자를 위한 공식 가이드입니다.<br>아래 항목을 선택해 원하는 가이드로 바로 이동하세요.</p>
+      <div class="hero-logo-row">
+        <div class="hero-logo-box">
+          <div class="hero-logo-icon">iP</div>
+          <div>
+            <div class="hero-logo-label">Official Partner Guide</div>
+            <div class="hero-logo-name">HDC iPark Mall</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-menu">
+    <div class="main-menu-label">Guide Menu</div>
+    <div class="main-menu-title">원하는 가이드를 선택하세요</div>
+    <div class="menu-grid">
+      <div class="menu-card" onclick="goPage('page-checkin')">
+        <div class="menu-card-num">1</div>
+        <div class="menu-card-title">입점안내 가이드</div>
+        <div class="menu-card-desc">입점 신청부터 계약, 서류 제출, 매장 운영, 행사 신청까지 전체 프로세스를 한눈에 확인하세요.</div>
+        <div class="menu-card-tags">
+          <span class="mtag">입점 절차</span><span class="mtag">제출서류</span><span class="mtag">계약·수수료</span><span class="mtag">매장 운영</span><span class="mtag">행사 신청</span>
+        </div>
+        <button class="menu-card-btn">바로 보기 →</button>
+      </div>
+      <div class="menu-card" onclick="goPage('page-adguide')">
+        <div class="menu-card-num">2</div>
+        <div class="menu-card-title">광고·홍보물 제작 가이드</div>
+        <div class="menu-card-desc">온라인·오프라인 광고물 채널별 규격, 서체, 배너 레이아웃 기준을 확인하고 제작하세요.</div>
+        <div class="menu-card-tags">
+          <span class="mtag">온라인 AD</span><span class="mtag">멀티비전·DID</span><span class="mtag">SNS·릴스</span><span class="mtag">행잉배너</span><span class="mtag">스탠드배너</span>
+        </div>
+        <button class="menu-card-btn">바로 보기 →</button>
+      </div>
+      <div class="menu-card" onclick="goPage('page-rule')">
+        <div class="menu-card-num">3</div>
+        <div class="menu-card-title">공통 제작 규정</div>
+        <div class="menu-card-desc">서체, 색상, 브랜드명·행사명 표기법 등 모든 광고·홍보물에 공통 적용되는 규정입니다.</div>
+        <div class="menu-card-tags">
+          <span class="mtag">서체 규정</span><span class="mtag">색상 코드</span><span class="mtag">표기 규정</span><span class="mtag">납품 체크리스트</span>
+        </div>
+        <button class="menu-card-btn">바로 보기 →</button>
+      </div>
+      <div class="menu-card" onclick="goPage('page-download')">
+        <div class="menu-card-num">4</div>
+        <div class="menu-card-title">가이드 파일 다운로드</div>
+        <div class="menu-card-desc">제작 가이드 PDF와 AI·PSD 템플릿 파일을 다운로드하여 바로 제작에 활용하세요.</div>
+        <div class="menu-card-tags">
+          <span class="mtag">PDF 가이드</span><span class="mtag">AI 템플릿</span><span class="mtag">PSD 템플릿</span><span class="mtag">서체 파일</span>
+        </div>
+        <button class="menu-card-btn">바로 보기 →</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="main-footer">
+    <div style="font-size:20px;font-weight:900;color:white;margin-bottom:7px;">HDC<span style="color:var(--sky-light);">아이파크몰</span></div>
+    <div style="margin-bottom:12px;color:rgba(255,255,255,0.5);">행사(팝업) 가이드 — Brand Partner Official Guide 2025</div>
+    <div>문의: HDC아이파크몰 마케팅팀 · 해당 담당 MD</div>
+    <div style="margin-top:20px;font-size:11px;color:rgba(255,255,255,0.2);">© HDC iPark Mall. All rights reserved.</div>
+  </footer>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE 1 : 입점안내 가이드
+══════════════════════════════ -->
+<div class="page" id="page-checkin">
+  <nav class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">📋 1. 입점안내 가이드</div>
+      <button class="home-btn" onclick="goHome()">🏠 홈으로</button>
+    </div>
+  </nav>
+  <div class="sub-content">
+
+    <!-- 입점 프로세스 (API 동적 로드) -->
+    <div class="content-section">
+      <div class="content-section-label">Step Process</div>
+      <div class="content-section-title">입점 프로세스</div>
+      <div class="content-section-desc">행사(팝업) 입점 신청부터 정산까지 전체 흐름을 확인하세요.</div>
+      <div class="step-flow" id="steps-container">
+        <!-- 스켈레톤 -->
+        <div class="step-item" style="margin-bottom:12px;">
+          <div class="step-left"><div class="step-num" style="background:var(--gray-line);color:transparent;">1</div><div class="step-line"></div></div>
+          <div class="step-body" style="flex:1;"><div class="skeleton" style="width:60%;margin-bottom:8px;"></div><div class="skeleton" style="width:90%;"></div></div>
+        </div>
+        <div class="step-item" style="margin-bottom:12px;">
+          <div class="step-left"><div class="step-num" style="background:var(--gray-line);color:transparent;">2</div></div>
+          <div class="step-body" style="flex:1;"><div class="skeleton" style="width:50%;margin-bottom:8px;"></div><div class="skeleton" style="width:85%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 제출서류 테이블 (API 동적 로드) -->
+    <div class="content-section">
+      <div class="content-section-label">Documents</div>
+      <div class="content-section-title">입점 제출서류 목록</div>
+      <div class="content-section-desc">패션파크 1F(Void) 기준. 마감기한을 반드시 확인하세요.</div>
+      <div class="doc-table-wrap">
+        <table class="doc-table">
+          <thead>
+            <tr><th>구분</th><th>서류명</th><th>내용</th><th>기한</th></tr>
+          </thead>
+          <tbody id="docs-table-body">
+            <tr><td colspan="4" style="text-align:center;padding:24px;"><div class="skeleton" style="width:50%;margin:0 auto;"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 매장 운영 규정 (정적) -->
+    <div class="content-section">
+      <div class="content-section-label">Operations</div>
+      <div class="content-section-title">매장 운영 규정</div>
+      <div class="info-grid">
+        <div class="info-card"><div class="info-card-icon">🪪</div><div class="info-card-title">사원증</div><div class="info-card-body">브랜드 사원증 또는 당사 STAFF 사원증 패용 필수. 5F 상품권데스크에서 보증금 지참 후 대여. 행사 종료 후 반납.</div><div class="info-card-hl">현금 3,000원 보증금</div></div>
+        <div class="info-card"><div class="info-card-icon">🔒</div><div class="info-card-title">야간 보안</div><div class="info-card-body">22시 이후 1층 전체 마감. 야간 잔류 불가. 운영 스케줄을 사전에 조정해 주세요.</div><div class="info-card-hl">22:00 전체 마감</div></div>
+        <div class="info-card"><div class="info-card-icon">🚗</div><div class="info-card-title">주차</div><div class="info-card-body">출입신청서에 차량 번호 작성 (2대 가능). 직원 차량 지원 불가. 12시간 주차권 21,600원.</div><div class="info-card-hl">당일 19시~익일 10시 / B1F 방재실</div></div>
+        <div class="info-card"><div class="info-card-icon">📦</div><div class="info-card-title">상품 이동 경로</div><div class="info-card-body">별주차장 지하1F 하역장 → 45호기 화물 E/V 이동. 파트너스 사이트 2번 매뉴얼 확인 필수.</div><div class="info-card-hl">B1F 하역장 → 45호기 화물 엘리베이터</div></div>
+        <div class="info-card"><div class="info-card-icon">🖥</div><div class="info-card-title">POS 운영</div><div class="info-card-body">당사 지원 POS(이동식 데스크 포함). 협소 시 브랜드 자체 데스크 필요. 행사 시작일 10시 5F 교육.</div><div class="info-card-hl">행사 시작일 오전 10시 교육</div></div>
+        <div class="info-card"><div class="info-card-icon">🪧</div><div class="info-card-title">POP 도구 지원</div><div class="info-card-body">A4/A3 POP 집기 각 1대 지원. 브랜드 시안 직접 작성 또는 당사 양식 사용 가능.</div><div class="info-card-hl">D-21까지 신청</div></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- 행사 신청 (정적) -->
+    <div class="content-section">
+      <div class="content-section-label">Event Application</div>
+      <div class="content-section-title">행사 / 이벤트 신청 방법</div>
+      <div class="info-grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+        <div class="info-card"><div class="info-card-icon">💻</div><div class="info-card-title">파트너스 사이트 출입 신청</div><div class="info-card-body">입/퇴점 2일 전까지 파트너스 사이트에서 출입 신청서 작성. 패션 1~4F 해당. 차량 번호도 함께 등록.</div><div class="info-card-hl"><a href="https://pms.iparkmall.co.kr" target="_blank" style="color:var(--sky);text-decoration:none;">🔗 pms.iparkmall.co.kr</a></div></div>
+        <div class="info-card"><div class="info-card-icon">📱</div><div class="info-card-title">모바일 협력사원 앱</div><div class="info-card-body">협력사원 앱 가입 후 모바일 출입증으로 사용 가능. 파트너스 사이트에서 앱 가입 안내 확인.</div><div class="info-card-hl">파트너스 사이트 안내 매뉴얼 참고</div></div>
+        <div class="info-card"><div class="info-card-icon">📋</div><div class="info-card-title">광고·홍보물 신청</div><div class="info-card-body">DID, 앱 배너, 행잉배너 등 광고물 제작은 담당 MD를 통해 신청. 소재 규격은 제작 가이드 참고.</div><div class="info-card-hl"><span onclick="goPage('page-adguide')" style="color:var(--sky);cursor:pointer;">→ 광고·홍보물 제작 가이드 보기</span></div></div>
+      </div>
+    </div>
+
+    <div class="alert yellow">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-text"><strong>주의:</strong> 모든 서류 및 소재는 마감 기한 내 제출하지 않으면 행사 진행이 지연될 수 있습니다. 담당 MD와 일정을 반드시 사전 조율해 주세요.</div>
+    </div>
+    <div style="margin-top:40px;text-align:center;">
+      <button class="home-btn" onclick="goHome()" style="font-size:15px;padding:13px 32px;">🏠 메인 홈으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE 2 : 광고·홍보물 제작 가이드
+══════════════════════════════ -->
+<div class="page" id="page-adguide">
+  <nav class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">📢 2. 광고·홍보물 제작 가이드</div>
+      <button class="home-btn" onclick="goHome()">🏠 홈으로</button>
+    </div>
+  </nav>
+  <div class="sub-content">
+
+    <!-- 앱/웹 -->
+    <div class="content-section">
+      <div class="content-section-label">Online AD</div>
+      <div class="content-section-title">앱 / 웹 광고 배너</div>
+      <div class="card-grid card-grid-3" id="spec-app-web">
+        <div class="spec-card"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div><div class="skeleton" style="height:14px;width:70%;"></div></div></div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <!-- 멀티비전 -->
+    <div class="content-section">
+      <div class="content-section-label">Multivision</div>
+      <div class="content-section-title">멀티비전 (옥외 디지털 사이니지)</div>
+      <div class="card-grid card-grid-3" id="spec-multivision">
+        <div class="spec-card"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div></div></div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <!-- DID -->
+    <div class="content-section">
+      <div class="content-section-label">DID</div>
+      <div class="content-section-title">DID (Digital Information Display)</div>
+      <div class="card-grid card-grid-2" id="spec-did">
+        <div class="spec-card"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div></div></div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <!-- SNS -->
+    <div class="content-section">
+      <div class="content-section-label">SNS</div>
+      <div class="content-section-title">SNS / 릴스 콘텐츠</div>
+      <div class="card-grid card-grid-2" id="spec-sns">
+        <div class="spec-card"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div></div></div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <!-- 행잉배너 -->
+    <div class="content-section">
+      <div class="content-section-label">Hanging Banner</div>
+      <div class="content-section-title">행잉배너</div>
+      <div id="spec-hanging_banner" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="spec-card" style="max-width:560px;"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div></div></div>
+      </div>
+    </div>
+    <hr class="divider">
+
+    <!-- 스탠드배너 -->
+    <div class="content-section">
+      <div class="content-section-label">Stand Banner</div>
+      <div class="content-section-title">스탠드배너</div>
+      <div class="card-grid card-grid-2" id="spec-stand_banner">
+        <div class="spec-card"><div class="spec-head"><div class="spec-head-icon">…</div><div><div class="spec-head-title">로딩 중</div></div></div><div class="spec-body"><div class="skeleton" style="height:14px;margin-bottom:8px;"></div></div></div>
+      </div>
+
+      <!-- 스탠드배너 레이아웃 가이드 (정적) -->
+      <div class="card" style="margin-top:14px;display:flex;flex-direction:column;gap:12px;">
+        <div style="font-size:14px;font-weight:700;color:var(--navy);">📐 레이아웃 가이드</div>
+        <div style="background:var(--sky-pale);border-radius:9px;padding:14px;font-size:13px;color:var(--charcoal-soft);line-height:1.9;border:1px solid rgba(74,156,200,0.2);">
+          <div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--gray-line);padding-bottom:7px;margin-bottom:7px;"><span>① 상단 여백</span><span style="font-weight:700;color:var(--navy);">30mm</span></div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--gray-line);padding-bottom:7px;margin-bottom:7px;"><span>② 로고 배치</span><span style="font-weight:700;color:var(--navy);">상단 1/5</span></div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--gray-line);padding-bottom:7px;margin-bottom:7px;"><span>③ 메인 이미지</span><span style="font-weight:700;color:var(--navy);">중앙 2/5</span></div>
+          <div style="display:flex;justify-content:space-between;border-bottom:1px dashed var(--gray-line);padding-bottom:7px;margin-bottom:7px;"><span>④ 행사 정보</span><span style="font-weight:700;color:var(--navy);">하단 1/5</span></div>
+          <div style="display:flex;justify-content:space-between;"><span>⑤ 하단 여백</span><span style="font-weight:700;color:var(--navy);">20mm</span></div>
+        </div>
+        <div style="font-size:12px;color:var(--charcoal-soft);">💡 하단 약 60mm는 스탠드 기구에 삽입 — 중요 요소 배치 금지</div>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;text-align:center;">
+      <button class="home-btn" onclick="goHome()" style="font-size:15px;padding:13px 32px;">🏠 메인 홈으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE 3 : 공통 제작 규정
+══════════════════════════════ -->
+<div class="page" id="page-rule">
+  <nav class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">📐 3. 공통 제작 규정</div>
+      <button class="home-btn" onclick="goHome()">🏠 홈으로</button>
+    </div>
+  </nav>
+  <div class="sub-content">
+    <div class="content-section">
+      <div class="content-section-label">Common Rule</div>
+      <div class="content-section-title">공통 제작 규정</div>
+      <div class="content-section-desc">모든 HDC아이파크몰 광고·홍보물에 공통 적용되는 서체·색상·표기 기준입니다. 반드시 준수해 주세요.</div>
+      <div class="font-showcase">
+        <div class="font-lbl">OFFICIAL TYPEFACE — REQUIRED</div>
+        <div class="font-disp">나눔스퀘어네오 ExtraBold</div>
+        <div class="font-nm">NanumSquare Neo EXB — 주요 헤드라인 전용 서체</div>
+        <div class="font-weights">
+          <div class="fw-item"><div class="fw-sample" style="font-weight:400;">가나다라</div><div class="fw-label">Regular 400</div></div>
+          <div class="fw-item"><div class="fw-sample" style="font-weight:700;">가나다라</div><div class="fw-label">Bold 700</div></div>
+          <div class="fw-item"><div class="fw-sample" style="font-weight:900;">가나다라</div><div class="fw-label">ExtraBold 900 ★</div></div>
+        </div>
+      </div>
+      <div class="rule-grid">
+        <div class="rule-item"><div class="rule-num">1</div><div class="rule-title">헤드라인 서체</div><div class="rule-body">행사명, 브랜드명 등 주요 제목 텍스트는 반드시 <strong>나눔스퀘어네오 EXB</strong>를 사용합니다. 제목에 타 서체 혼용 금지.</div><div class="rule-ex">✅ 나눔스퀘어네오 EXB<br>❌ 고딕, 굴림, 맑은 고딕</div></div>
+        <div class="rule-item"><div class="rule-num">2</div><div class="rule-title">브랜드명 표기</div><div class="rule-body">공식 표기를 따르며 임의 축약·변형 금지. 영문 브랜드명은 대소문자 규정 준수.</div><div class="rule-ex">✅ HDC아이파크몰<br>❌ iPark / 아이파크몰</div></div>
+        <div class="rule-item"><div class="rule-num">3</div><div class="rule-title">행사명 표기</div><div class="rule-body">담당 MD 승인 후 사용. 표기 순서: [브랜드명] + [행사명] + [기간]. 특수기호 사용 자제.</div><div class="rule-ex">✅ ○○ 브랜드 특별 할인전<br>❌ ○○♥특가★이벤트</div></div>
+        <div class="rule-item">
+          <div class="rule-num">4</div><div class="rule-title">공식 색상 규정</div>
+          <div class="rule-body">공식 색상 코드를 반드시 준수합니다. 근사 색상 사용 금지.</div>
+          <div class="rule-ex" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:16px;height:16px;background:#1B3A6B;border-radius:3px;"></span>#1B3A6B 곤색</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:16px;height:16px;background:#4A9CC8;border-radius:3px;"></span>#4A9CC8 하늘</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span style="display:inline-block;width:16px;height:16px;background:#2E2E2E;border-radius:3px;"></span>#2E2E2E 차콜</span>
+          </div>
+        </div>
+        <div class="rule-item"><div class="rule-num">5</div><div class="rule-title">이미지 해상도</div><div class="rule-body">인쇄물 최소 100dpi 이상(권장 150dpi), 디지털 소재 72dpi 기준. 저해상도 이미지 사용 금지.</div><div class="rule-ex">인쇄: 100dpi+ / 디지털: 72dpi</div></div>
+        <div class="rule-item"><div class="rule-num">6</div><div class="rule-title">저작권 준수</div><div class="rule-body">모든 소재의 저작권을 확인하고 상업 라이선스 취득 후 사용합니다.</div><div class="rule-ex">무료 서체도 상업 라이선스 확인 필수</div></div>
+      </div>
+      <div class="checklist-box">
+        <div class="checklist-lbl">Submission Checklist</div>
+        <div class="checklist-title">납품 전 최종 체크리스트</div>
+        <div class="checklist-grid">
+          <div class="check-item"><span class="check-mark">✓</span> 규격 및 해상도 확인</div>
+          <div class="check-item"><span class="check-mark">✓</span> 나눔스퀘어네오 EXB 적용</div>
+          <div class="check-item"><span class="check-mark">✓</span> 색상 모드 (인쇄 CMYK)</div>
+          <div class="check-item"><span class="check-mark">✓</span> 블리드(재단선) 설정</div>
+          <div class="check-item"><span class="check-mark">✓</span> MD 행사명 승인 완료</div>
+          <div class="check-item"><span class="check-mark">✓</span> 저작권 소재 확인</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:40px;text-align:center;">
+      <button class="home-btn" onclick="goHome()" style="font-size:15px;padding:13px 32px;">🏠 메인 홈으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════
+     PAGE 4 : 다운로드
+══════════════════════════════ -->
+<div class="page" id="page-download">
+  <nav class="sub-nav">
+    <div class="sub-nav-inner">
+      <div class="sub-nav-title">📥 4. 가이드 파일 다운로드</div>
+      <button class="home-btn" onclick="goHome()">🏠 홈으로</button>
+    </div>
+  </nav>
+  <div class="sub-content">
+    <div class="content-section">
+      <div class="content-section-label">Download</div>
+      <div class="content-section-title">가이드 파일 다운로드</div>
+      <div class="content-section-desc">제작에 필요한 PDF 가이드와 템플릿 파일을 다운로드하세요. 담당 MD에게 최신 파일 여부를 확인 후 사용하세요.</div>
+      <div class="dl-grid">
+        <div class="dl-card"><div class="dl-icon">📋</div><div><div class="dl-title">입점안내 가이드</div><div class="dl-sub">제출서류·프로세스·운영규정</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a></div></div>
+        <div class="dl-card"><div class="dl-icon">📱</div><div><div class="dl-title">온라인 AD 가이드</div><div class="dl-sub">메인·상세·섬네일 규격 및 예시</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 AI 템플릿</button></div></div>
+        <div class="dl-card"><div class="dl-icon">🖥</div><div><div class="dl-title">멀티비전 / DID 가이드</div><div class="dl-sub">패션3F·6F·더센터 / 가로·세로형</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 PSD 템플릿</button></div></div>
+        <div class="dl-card"><div class="dl-icon">📲</div><div><div class="dl-title">SNS / 릴스 가이드</div><div class="dl-sub">정방형·9:16 규격 및 레이아웃</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 PSD 템플릿</button></div></div>
+        <div class="dl-card"><div class="dl-icon">🎌</div><div><div class="dl-title">행잉배너 가이드</div><div class="dl-sub">카페거리·아프리움·리빙파크</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 AI 템플릿</button></div></div>
+        <div class="dl-card"><div class="dl-icon">🔤</div><div><div class="dl-title">공통 서체 파일</div><div class="dl-sub">나눔스퀘어네오 전 웨이트</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="https://hangeul.naver.com/font" target="_blank">🔗 네이버 서체 다운로드</a></div></div>
+      </div>
+      <div class="alert blue" style="margin-top:28px;">
+        <div class="alert-icon">📌</div>
+        <div class="alert-text"><strong>안내사항</strong> — 제작물 시안은 행사 시작 <strong>최소 5영업일 전</strong>까지 담당 MD에게 제출해 주세요. 최종 승인 전 인쇄·제작 진행 시 발생하는 비용은 브랜드 부담입니다.</div>
+      </div>
+    </div>
+    <div style="margin-top:40px;text-align:center;">
+      <button class="home-btn" onclick="goHome()" style="font-size:15px;padding:13px 32px;">🏠 메인 홈으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 페이지 전환 ──────────────────────────────────
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+  const target = document.getElementById(id)
+  target.classList.add('active')
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (id === 'page-checkin' && !stepsLoaded) loadSteps()
+  if (id === 'page-adguide' && !adLoaded) loadAllAdSpecs()
+}
+function goHome() { goPage('page-home') }
+
+// ── API 데이터 로드 ──────────────────────────────
+let stepsLoaded = false
+let adLoaded = false
+
+// 입점 프로세스
+async function loadSteps() {
+  try {
+    const res = await fetch('/api/checkin/steps')
+    const steps = await res.json()
+    stepsLoaded = true
+    const container = document.getElementById('steps-container')
+    if (!steps.length) { container.innerHTML = '<div style="padding:24px;color:var(--charcoal-soft);">데이터를 불러오는 중 오류가 발생했습니다.</div>'; return }
+    container.innerHTML = steps.map((s, i) => `
+      <div class="step-item">
+        <div class="step-left">
+          <div class="step-num">${s.step_order}</div>
+          ${i < steps.length - 1 ? '<div class="step-line"></div>' : ''}
+        </div>
+        <div class="step-body">
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.description}</div>
+          <span class="step-badge badge-${s.badge_type}">${s.deadline_label}</span>
+        </div>
+      </div>
+    `).join('')
+  } catch(e) {
+    document.getElementById('steps-container').innerHTML = '<div style="padding:24px;color:var(--charcoal-soft);">데이터를 불러오는 중 오류가 발생했습니다.</div>'
+  }
+}
+
+// 제출서류
+async function loadDocs() {
+  try {
+    const res = await fetch('/api/checkin/documents')
+    const docs = await res.json()
+    const tbody = document.getElementById('docs-table-body')
+    if (!docs.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;">데이터 없음</td></tr>'; return }
+
+    let html = ''
+    let prevCat = ''
+    let catCount = {}
+    docs.forEach(d => { catCount[d.category] = (catCount[d.category] || 0) + 1 })
+
+    docs.forEach(d => {
+      const isFirst = d.category !== prevCat
+      const linkHtml = d.link_url
+        ? `<a href="${d.link_url}" target="_blank" class="link-btn">${d.link_text || '🔗 사이트'}</a> `
+        : ''
+      html += `<tr>
+        ${isFirst ? `<td class="cat-cell" rowspan="${catCount[d.category]}">${d.category}</td>` : ''}
+        <td>${d.doc_name}</td>
+        <td>${linkHtml}${d.doc_content}</td>
+        <td><span class="dl-badge ${d.deadline_class}">${d.deadline_label}</span></td>
+      </tr>`
+      prevCat = d.category
+    })
+    tbody.innerHTML = html
+  } catch(e) {
+    document.getElementById('docs-table-body').innerHTML = '<tr><td colspan="4" style="text-align:center;padding:24px;">데이터를 불러오는 중 오류가 발생했습니다.</td></tr>'
+  }
+}
+
+// 광고 규격 카드 렌더링
+function renderSpecCards(specs, isHanging = false) {
+  return specs.map(spec => {
+    const rows = (spec.rows || []).map(r => `
+      <div class="spec-row">
+        <span class="spec-lbl">${r.label}</span>
+        <span class="spec-val${r.is_accent ? ' acc' : ''}">${r.value}</span>
+      </div>
+    `).join('')
+
+    const locBadge = isHanging && spec.item_sub && spec.item_sub.includes('📍')
+      ? `<div class="loc-badge">${spec.item_sub.split('|')[1]?.trim() || ''}</div>`
+      : ''
+    const subText = isHanging && spec.item_sub
+      ? spec.item_sub.split('|')[0]?.trim()
+      : (spec.item_sub || '')
+
+    const card = `
+      ${locBadge}
+      <div class="spec-card${isHanging ? ' style="max-width:560px;"' : ''}">
+        <div class="spec-head">
+          <div class="spec-head-icon" style="font-size:${spec.icon_text && spec.icon_text.length > 2 ? '11px' : '14px'};">${spec.icon_text || ''}</div>
+          <div>
+            <div class="spec-head-title">${spec.item_name}</div>
+            <div class="spec-head-sub">${subText}</div>
+          </div>
+        </div>
+        <div class="spec-body">${rows}</div>
+      </div>
+    `
+    return isHanging ? `<div>${card}</div>` : card
+  }).join('')
+}
+
+async function loadAllAdSpecs() {
+  adLoaded = true
+  const channels = [
+    { key: 'app_web',        elId: 'spec-app-web',         hanging: false },
+    { key: 'multivision',    elId: 'spec-multivision',      hanging: false },
+    { key: 'did',            elId: 'spec-did',              hanging: false },
+    { key: 'sns',            elId: 'spec-sns',              hanging: false },
+    { key: 'hanging_banner', elId: 'spec-hanging_banner',   hanging: true  },
+    { key: 'stand_banner',   elId: 'spec-stand_banner',     hanging: false },
+  ]
+  await Promise.all(channels.map(async ch => {
+    try {
+      const res = await fetch(`/api/adspec/channel/${ch.key}`)
+      const specs = await res.json()
+      const el = document.getElementById(ch.elId)
+      if (!el) return
+      el.innerHTML = renderSpecCards(specs, ch.hanging)
+    } catch {}
+  }))
+}
+
+// ── 초기 로드 ─────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  loadSteps()
+  loadDocs()
+})
+</script>
+</body>
+</html>
