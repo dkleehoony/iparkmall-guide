@@ -615,7 +615,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const API = ''
+// API base: same origin
 let token = localStorage.getItem('admin_token') || ''
 let currentStepId = null
 let currentDocId = null
@@ -662,7 +662,7 @@ async function doLogin() {
   }
 
   try {
-    const res = await fetch(`${API}/api/auth/login`, {
+    const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password })
@@ -706,7 +706,7 @@ function doLogout() {
 
 // ── API 헬퍼 ──────────────────────────────────────
 async function apiFetch(url, options = {}) {
-  const res = await fetch(`${API}${url}`, {
+  const res = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -750,9 +750,9 @@ function closeSidebar() {
 async function loadDashboard() {
   try {
     const [steps, docs, specs] = await Promise.all([
-      fetch(`${API}/api/checkin/steps`).then(r=>r.json()),
-      fetch(`${API}/api/checkin/documents`).then(r=>r.json()),
-      fetch(`${API}/api/adspec`).then(r=>r.json()),
+      fetch('/api/checkin/steps').then(r=>r.json()),
+      fetch('/api/checkin/documents').then(r=>r.json()),
+      fetch('/api/adspec').then(r=>r.json()),
     ])
     document.getElementById('dash-steps').textContent = Array.isArray(steps) ? steps.length : '—'
     document.getElementById('dash-docs').textContent = Array.isArray(docs) ? docs.length : '—'
@@ -762,7 +762,7 @@ async function loadDashboard() {
 
 // ── 입점 프로세스 ──────────────────────────────────
 async function loadSteps() {
-  const res = await fetch(`${API}/api/checkin/steps`)
+  const res = await fetch('/api/checkin/steps')
   const steps = await res.json()
   const tbody = document.getElementById('steps-tbody')
   if (!steps.length) {
@@ -812,7 +812,7 @@ async function saveStep() {
 
 // ── 제출서류 ──────────────────────────────────────
 async function loadDocs() {
-  const res = await fetch(`${API}/api/checkin/documents`)
+  const res = await fetch('/api/checkin/documents')
   allDocs = await res.json()
   renderDocs(allDocs)
 }
@@ -877,7 +877,7 @@ async function saveDoc() {
 
 // ── 광고 규격 ──────────────────────────────────────
 async function loadAdSpecs(channel, containerId) {
-  const res = await fetch(`${API}/api/adspec/channel/${channel}`)
+  const res = await fetch('/api/adspec/channel/' + channel)
   const specs = await res.json()
   const container = document.getElementById(`specs-${containerId}`)
   if (!container) return
