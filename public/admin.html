@@ -307,14 +307,8 @@
         <div class="nav-item" onclick="goTab('app-web')" data-tab="app-web">
           <span class="nav-icon">📱</span> 앱 / 웹 배너
         </div>
-        <div class="nav-item" onclick="goTab('multivision')" data-tab="multivision">
-          <span class="nav-icon">🖥</span> 멀티비전
-        </div>
         <div class="nav-item" onclick="goTab('did')" data-tab="did">
           <span class="nav-icon">📺</span> DID
-        </div>
-        <div class="nav-item" onclick="goTab('sns')" data-tab="sns">
-          <span class="nav-icon">📲</span> SNS / 릴스
         </div>
         <div class="nav-item" onclick="goTab('hanging')" data-tab="hanging">
           <span class="nav-icon">🎌</span> 행잉배너
@@ -363,9 +357,7 @@
               <button class="btn btn-outline" onclick="goTab('steps')">📋 입점 프로세스 관리</button>
               <button class="btn btn-outline" onclick="goTab('docs')">📄 제출서류 관리</button>
               <button class="btn btn-outline" onclick="goTab('app-web')">📱 앱/웹 배너 관리</button>
-              <button class="btn btn-outline" onclick="goTab('multivision')">🖥 멀티비전 관리</button>
               <button class="btn btn-outline" onclick="goTab('did')">📺 DID 관리</button>
-              <button class="btn btn-outline" onclick="goTab('sns')">📲 SNS/릴스 관리</button>
               <button class="btn btn-outline" onclick="goTab('hanging')">🎌 행잉배너 관리</button>
               <button class="btn btn-outline" onclick="goTab('stand')">🪧 스탠드배너 관리</button>
             </div>
@@ -413,7 +405,6 @@
                   <option value="">전체 카테고리</option>
                   <option>계약 전</option>
                   <option>계약서류</option>
-                  <option>행사 준비</option>
                   <option>광고 소재</option>
                   <option>시스템 등록</option>
                 </select>
@@ -443,20 +434,12 @@
           <div class="page-header"><h2>앱 / 웹 배너 규격 관리</h2><p>메인 배너, 상세페이지, 섬네일의 규격 정보를 수정합니다.</p></div>
           <div id="specs-app-web"></div>
         </div>
-        <div class="tab-page" id="tab-multivision">
-          <div class="page-header"><h2>멀티비전 규격 관리</h2><p>패션관 3F/6F, 더 센터의 규격 정보를 수정합니다.</p></div>
-          <div id="specs-multivision"></div>
-        </div>
         <div class="tab-page" id="tab-did">
           <div class="page-header"><h2>DID 규격 관리</h2><p>가로형/세로형 DID 규격 정보를 수정합니다.</p></div>
           <div id="specs-did"></div>
         </div>
-        <div class="tab-page" id="tab-sns">
-          <div class="page-header"><h2>SNS / 릴스 규격 관리</h2><p>정방형 및 9:16 릴스 규격 정보를 수정합니다.</p></div>
-          <div id="specs-sns"></div>
-        </div>
         <div class="tab-page" id="tab-hanging">
-          <div class="page-header"><h2>행잉배너 규격 관리</h2><p>카페거리, 아프리움, 리빙파크 행잉배너 규격을 수정합니다.</p></div>
+          <div class="page-header"><h2>행잉배너 규격 관리</h2><p>카페거리, 아뜨리움 행잉배너 규격을 수정합니다.</p></div>
           <div id="specs-hanging_banner"></div>
         </div>
         <div class="tab-page" id="tab-stand">
@@ -690,9 +673,7 @@ function showApp(username) {
   loadSteps()
   loadDocs()
   loadAdSpecs('app_web', 'app-web')
-  loadAdSpecs('multivision', 'multivision')
   loadAdSpecs('did', 'did')
-  loadAdSpecs('sns', 'sns')
   loadAdSpecs('hanging_banner', 'hanging_banner')
   loadAdSpecs('stand_banner', 'stand_banner')
 }
@@ -724,8 +705,8 @@ async function apiFetch(url, options = {}) {
 // ── 탭 전환 ──────────────────────────────────────
 const tabTitles = {
   dash:'대시보드', steps:'입점 프로세스 관리', docs:'제출서류 관리',
-  'app-web':'앱 / 웹 배너 규격', multivision:'멀티비전 규격',
-  did:'DID 규격', sns:'SNS / 릴스 규격', hanging:'행잉배너 규격', stand:'스탠드배너 규격'
+  'app-web':'앱 / 웹 배너 규격',
+  did:'DID 규격', hanging:'행잉배너 규격', stand:'스탠드배너 규격'
 }
 
 function goTab(tab) {
