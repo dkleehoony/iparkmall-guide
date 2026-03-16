@@ -10,6 +10,10 @@ import downloadsRoutes from './routes/downloads'
 import indexHtml from '../public/index.html?raw'
 // @ts-ignore
 import adminHtml from '../public/admin.html?raw'
+// @ts-ignore
+import downloadDeployHtml from '../public/download_deploy.html?raw'
+// @ts-ignore
+import setupGuideHtml from '../public/setup_guide.html?raw'
 
 type Bindings = {
   DB: D1Database
@@ -33,6 +37,14 @@ app.route('/api/downloads', downloadsRoutes)
 // ── Pages ──
 app.get('/admin', (c) => {
   return c.html(adminHtml)
+})
+
+app.get('/download-deploy', (c) => {
+  return c.html(downloadDeployHtml)
+})
+
+app.get('/setup-guide', (c) => {
+  return c.html(setupGuideHtml)
 })
 
 app.get('/', (c) => {
