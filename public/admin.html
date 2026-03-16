@@ -823,6 +823,11 @@ function goTab(tab) {
   document.querySelector(`[data-tab="${tab}"]`).classList.add('active')
   document.getElementById('topbar-title').textContent = tabTitles[tab] || tab
   closeSidebar()
+  // 탭 전환 시 해당 데이터 새로 로드
+  if (tab === 'downloads') loadDownloadFiles()
+  if (tab === 'steps') loadSteps()
+  if (tab === 'docs') loadDocs()
+  if (tab === 'dash') loadDashboard()
 }
 
 function openSidebar() {
@@ -1087,36 +1092,41 @@ document.addEventListener('click', e => {
 
 // ── 다운로드 파일 관리 ─────────────────────────────
 async function loadDownloadFiles() {
+  const tbody = document.getElementById('downloads-tbody')
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">⏳ 로딩 중...</td></tr>'
   try {
     const files = await apiFetch('/api/downloads/all')
-    const tbody = document.getElementById('downloads-tbody')
-    if (!files.length) {
+    if (!Array.isArray(files) || !files.length) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">등록된 파일이 없습니다.</td></tr>'
       return
     }
-    tbody.innerHTML = files.map(f => `
-      <tr>
+    tbody.innerHTML = files.map(f => {
+      const safeTitle = (f.title || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+      const fileLink = f.file_url
+        ? `<a href="${f.file_url}" target="_blank" style="color:var(--sky);">🔗 ${f.file_label || '링크'}</a>`
+        : '<span style="color:#aaa;">미등록</span>'
+      const extraLink = (f.extra_label && f.extra_url)
+        ? `<br><a href="${f.extra_url}" target="_blank" style="color:var(--charcoal-soft);font-size:11px;">+ ${f.extra_label}</a>`
+        : (f.extra_label ? `<br><span style="color:#ccc;font-size:11px;">${f.extra_label} (미등록)</span>` : '')
+      const statusBadge = f.is_active
+        ? '<span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#E8F8F0;color:#1E8449;">표시</span>'
+        : '<span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#F5F5F5;color:#999;">숨김</span>'
+      return `<tr>
         <td style="text-align:center;">${f.sort_order}</td>
         <td style="text-align:center;font-size:20px;">${f.icon || '📋'}</td>
         <td><strong>${f.title}</strong></td>
-        <td style="color:var(--charcoal-soft);font-size:12px;">${f.description}</td>
-        <td style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-          ${f.file_url ? `<a href="${f.file_url}" target="_blank" style="color:var(--sky);">🔗 ${f.file_label || '링크'}</a>` : '<span style="color:#aaa;">미등록</span>'}
-          ${f.extra_label && f.extra_url ? `<br><a href="${f.extra_url}" target="_blank" style="color:var(--charcoal-soft);font-size:11px;">+ ${f.extra_label}</a>` : ''}
-          ${f.extra_label && !f.extra_url ? `<br><span style="color:#ccc;font-size:11px;">${f.extra_label} (미등록)</span>` : ''}
-        </td>
-        <td style="text-align:center;">
-          <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;${f.is_active ? 'background:#E8F8F0;color:#1E8449;' : 'background:#F5F5F5;color:#999;'}">${f.is_active ? '표시' : '숨김'}</span>
-        </td>
+        <td style="color:var(--charcoal-soft);font-size:12px;">${f.description || ''}</td>
+        <td style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${fileLink}${extraLink}</td>
+        <td style="text-align:center;">${statusBadge}</td>
         <td>
           <button class="btn-icon" onclick="openEditDownloadModal(${f.id})" title="수정">✏️</button>
-          <button class="btn-icon" onclick="deleteDownload(${f.id},'${f.title.replace(/'/g,"\\'")}');" title="삭제" style="color:#C0392B;">🗑</button>
+          <button class="btn-icon" onclick="deleteDownload(${f.id}, '${safeTitle}')" title="삭제" style="color:#C0392B;">🗑</button>
         </td>
-      </tr>
-    `).join('')
+      </tr>`
+    }).join('')
   } catch(e) {
-    document.getElementById('downloads-tbody').innerHTML =
-      '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">불러오기 실패</td></tr>'
+    console.error('loadDownloadFiles error:', e)
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:#C0392B;">⚠️ 불러오기 실패 — 로그인 상태를 확인해주세요.</td></tr>'
   }
 }
 
