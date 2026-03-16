@@ -3,6 +3,7 @@ import { cors } from 'hono/cors'
 import { checkinRoutes } from './routes/checkin'
 import { adSpecRoutes } from './routes/adspec'
 import { authRoutes } from './routes/auth'
+import downloadsRoutes from './routes/downloads'
 
 // 정적 HTML 파일을 직접 import (Cloudflare Workers 환경에서 fs 불가)
 // @ts-ignore
@@ -27,6 +28,7 @@ app.use('/api/*', cors({
 app.route('/api/auth', authRoutes)
 app.route('/api/checkin', checkinRoutes)
 app.route('/api/adspec', adSpecRoutes)
+app.route('/api/downloads', downloadsRoutes)
 
 // ── Pages ──
 app.get('/admin', (c) => {

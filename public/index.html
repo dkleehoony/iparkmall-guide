@@ -545,13 +545,11 @@
       <div class="content-section-label">Download</div>
       <div class="content-section-title">가이드 파일 다운로드</div>
       <div class="content-section-desc">제작에 필요한 PDF 가이드와 템플릿 파일을 다운로드하세요. 담당 MD에게 최신 파일 여부를 확인 후 사용하세요.</div>
-      <div class="dl-grid">
-        <div class="dl-card"><div class="dl-icon">📋</div><div><div class="dl-title">입점안내 가이드</div><div class="dl-sub">제출서류·프로세스·운영규정</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a></div></div>
-        <div class="dl-card"><div class="dl-icon">📱</div><div><div class="dl-title">온라인 AD 가이드</div><div class="dl-sub">메인·상세·섬네일 규격 및 예시</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 AI 템플릿</button></div></div>
-        <div class="dl-card"><div class="dl-icon">🖥</div><div><div class="dl-title">멀티비전 / DID 가이드</div><div class="dl-sub">패션3F·6F·더센터 / 가로·세로형</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 PSD 템플릿</button></div></div>
-        <div class="dl-card"><div class="dl-icon">📲</div><div><div class="dl-title">SNS / 릴스 가이드</div><div class="dl-sub">정방형·9:16 규격 및 레이아웃</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 PSD 템플릿</button></div></div>
-        <div class="dl-card"><div class="dl-icon">🎌</div><div><div class="dl-title">행잉배너 가이드</div><div class="dl-sub">카페거리·아프리움·리빙파크</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="#">📥 가이드 PDF</a><button class="dl-btn dl-btn-o">🗂 AI 템플릿</button></div></div>
-        <div class="dl-card"><div class="dl-icon">🔤</div><div><div class="dl-title">공통 서체 파일</div><div class="dl-sub">나눔스퀘어네오 전 웨이트</div></div><div style="display:flex;flex-direction:column;gap:8px;"><a class="dl-btn" href="https://hangeul.naver.com/font" target="_blank">🔗 네이버 서체 다운로드</a></div></div>
+      <div class="dl-grid" id="downloads-grid">
+        <!-- 스켈레톤 -->
+        <div class="dl-card"><div class="dl-icon skeleton" style="width:36px;height:36px;border-radius:8px;"></div><div><div class="skeleton" style="width:120px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:80px;height:12px;"></div></div></div>
+        <div class="dl-card"><div class="dl-icon skeleton" style="width:36px;height:36px;border-radius:8px;"></div><div><div class="skeleton" style="width:100px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:90px;height:12px;"></div></div></div>
+        <div class="dl-card"><div class="dl-icon skeleton" style="width:36px;height:36px;border-radius:8px;"></div><div><div class="skeleton" style="width:110px;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:70px;height:12px;"></div></div></div>
       </div>
       <div class="alert blue" style="margin-top:28px;">
         <div class="alert-icon">📌</div>
@@ -573,12 +571,14 @@ function goPage(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' })
   if (id === 'page-checkin' && !stepsLoaded) loadSteps()
   if (id === 'page-adguide' && !adLoaded) loadAllAdSpecs()
+  if (id === 'page-download' && !downloadsLoaded) loadDownloads()
 }
 function goHome() { goPage('page-home') }
 
 // ── API 데이터 로드 ──────────────────────────────
 let stepsLoaded = false
 let adLoaded = false
+let downloadsLoaded = false
 
 // 입점 프로세스
 async function loadSteps() {
@@ -689,6 +689,45 @@ async function loadAllAdSpecs() {
       el.innerHTML = renderSpecCards(specs, ch.hanging)
     } catch {}
   }))
+}
+
+// ── 다운로드 파일 로드 ────────────────────────────
+async function loadDownloads() {
+  try {
+    const res = await fetch('/api/downloads')
+    const files = await res.json()
+    downloadsLoaded = true
+    const grid = document.getElementById('downloads-grid')
+    if (!files.length) {
+      grid.innerHTML = '<div style="padding:24px;color:var(--charcoal-soft);grid-column:1/-1;">등록된 파일이 없습니다.</div>'
+      return
+    }
+    grid.innerHTML = files.map(f => {
+      const mainBtn = f.file_url
+        ? `<a class="dl-btn" href="${f.file_url}" target="_blank">${f.file_label || '📥 다운로드'}</a>`
+        : `<button class="dl-btn" disabled style="opacity:0.4;cursor:not-allowed;">${f.file_label || '📥 준비 중'}</button>`
+      const extraBtn = f.extra_label
+        ? (f.extra_url
+            ? `<a class="dl-btn dl-btn-o" href="${f.extra_url}" target="_blank">${f.extra_label}</a>`
+            : `<button class="dl-btn dl-btn-o" disabled style="opacity:0.4;cursor:not-allowed;">${f.extra_label} (준비 중)</button>`)
+        : ''
+      return `
+        <div class="dl-card">
+          <div class="dl-icon">${f.icon || '📋'}</div>
+          <div>
+            <div class="dl-title">${f.title}</div>
+            <div class="dl-sub">${f.description}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${mainBtn}
+            ${extraBtn}
+          </div>
+        </div>`
+    }).join('')
+  } catch(e) {
+    document.getElementById('downloads-grid').innerHTML =
+      '<div style="padding:24px;color:var(--charcoal-soft);grid-column:1/-1;">파일 목록을 불러오지 못했습니다.</div>'
+  }
 }
 
 // ── 초기 로드 ─────────────────────────────────────

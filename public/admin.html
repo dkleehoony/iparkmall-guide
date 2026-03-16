@@ -316,6 +316,10 @@
         <div class="nav-item" onclick="goTab('stand')" data-tab="stand">
           <span class="nav-icon">🪧</span> 스탠드배너
         </div>
+        <div class="nav-section-label">파일 관리</div>
+        <div class="nav-item" onclick="goTab('downloads')" data-tab="downloads">
+          <span class="nav-icon">📥</span> 다운로드 파일
+        </div>
       </nav>
       <div class="sidebar-footer">
         <div class="sidebar-user">
@@ -360,6 +364,7 @@
               <button class="btn btn-outline" onclick="goTab('did')">📺 DID 관리</button>
               <button class="btn btn-outline" onclick="goTab('hanging')">🎌 행잉배너 관리</button>
               <button class="btn btn-outline" onclick="goTab('stand')">🪧 스탠드배너 관리</button>
+              <button class="btn btn-outline" onclick="goTab('downloads')">📥 다운로드 파일 관리</button>
             </div>
           </div>
         </div>
@@ -443,8 +448,50 @@
           <div id="specs-hanging_banner"></div>
         </div>
         <div class="tab-page" id="tab-stand">
-          <div class="page-header"><h2>스탠드배너 규격 관리</h2><p>롤업 스탠드배너 규격 정보를 수정합니다.</p></div>
+          <div class="page-header"><h2>스탠드배너 규격 관리</h2><p>스탠드배너 규격 정보를 수정합니다.</p></div>
           <div id="specs-stand_banner"></div>
+        </div>
+
+        <!-- ── 다운로드 파일 관리 ── -->
+        <div class="tab-page" id="tab-downloads">
+          <div class="page-header">
+            <h2>다운로드 파일 관리</h2>
+            <p>사용자 다운로드 페이지에 표시되는 파일 링크(Google Drive 등)를 관리합니다.</p>
+          </div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-head">
+              <h3>📥 파일 목록</h3>
+              <button class="btn btn-primary" onclick="openAddDownloadModal()">+ 새 파일 추가</button>
+            </div>
+            <div class="card-body">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;">순서</th>
+                    <th style="width:36px;">아이콘</th>
+                    <th>제목</th>
+                    <th>설명</th>
+                    <th>파일 링크</th>
+                    <th style="width:60px;">상태</th>
+                    <th style="width:80px;">관리</th>
+                  </tr>
+                </thead>
+                <tbody id="downloads-tbody">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="alert blue">
+            <div class="alert-icon">💡</div>
+            <div class="alert-text">
+              <strong>Google Drive 링크 사용법</strong><br>
+              1. Google Drive에서 파일 우클릭 → <strong>공유</strong> → <strong>링크 복사</strong><br>
+              2. 링크 설정을 <strong>"링크가 있는 모든 사용자"</strong>로 변경<br>
+              3. 복사된 링크를 아래 URL란에 붙여넣기<br>
+              4. 파일 링크가 비어있으면 "준비 중" 버튼으로 표시됩니다.
+            </div>
+          </div>
         </div>
 
       </div><!-- /page-body -->
@@ -594,6 +641,63 @@
   </div>
 </div>
 
+<!-- ── 모달 : 다운로드 파일 추가/수정 ── -->
+<div class="modal-overlay" id="modal-download">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3 id="download-modal-title">다운로드 파일 추가</h3>
+      <button class="modal-close" onclick="closeModal('modal-download')">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:80px 1fr;gap:12px;padding:0 24px;">
+      <div class="modal-field" style="padding:0;">
+        <label>아이콘</label>
+        <input type="text" id="dl-icon" placeholder="📋" style="font-size:22px;text-align:center;">
+      </div>
+      <div class="modal-field" style="padding:0;">
+        <label>제목 <span style="color:#C0392B;">*</span></label>
+        <input type="text" id="dl-title" placeholder="예: 입점안내 가이드">
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>설명</label>
+      <input type="text" id="dl-desc" placeholder="예: 제출서류·프로세스·운영규정">
+    </div>
+    <div class="modal-field">
+      <label>📎 메인 파일 URL (Google Drive 공유 링크 등)</label>
+      <input type="text" id="dl-file-url" placeholder="https://drive.google.com/...">
+    </div>
+    <div class="modal-field">
+      <label>메인 버튼 라벨</label>
+      <input type="text" id="dl-file-label" placeholder="📥 가이드 PDF">
+    </div>
+    <div class="modal-field">
+      <label>📎 추가 파일 URL (선택, AI 템플릿 등)</label>
+      <input type="text" id="dl-extra-url" placeholder="https://drive.google.com/... (없으면 비워두세요)">
+    </div>
+    <div class="modal-field">
+      <label>추가 버튼 라벨 (없으면 버튼 미표시)</label>
+      <input type="text" id="dl-extra-label" placeholder="🗂 AI 템플릿">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px;">
+      <div class="modal-field" style="padding:0;">
+        <label>정렬 순서</label>
+        <input type="number" id="dl-sort" value="99" min="1">
+      </div>
+      <div class="modal-field" style="padding:0;">
+        <label>표시 여부</label>
+        <select id="dl-active" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-line);border-radius:8px;font-size:13px;font-family:inherit;">
+          <option value="1">✅ 표시</option>
+          <option value="0">🚫 숨김</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-download')">취소</button>
+      <button class="btn btn-primary" onclick="saveDownload()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── 토스트 ── -->
 <div class="toast" id="toast"></div>
 
@@ -604,6 +708,7 @@ let currentStepId = null
 let currentDocId = null
 let currentSpecRowId = null
 let currentSpecHeaderId = null
+let currentDownloadId = null
 let allDocs = []
 
 // ── 초기화 ──────────────────────────────────────
@@ -676,6 +781,7 @@ function showApp(username) {
   loadAdSpecs('did', 'did')
   loadAdSpecs('hanging_banner', 'hanging_banner')
   loadAdSpecs('stand_banner', 'stand_banner')
+  loadDownloadFiles()
 }
 
 function doLogout() {
@@ -706,7 +812,8 @@ async function apiFetch(url, options = {}) {
 const tabTitles = {
   dash:'대시보드', steps:'입점 프로세스 관리', docs:'제출서류 관리',
   'app-web':'앱 / 웹 배너 규격',
-  did:'DID 규격', hanging:'행잉배너 규격', stand:'스탠드배너 규격'
+  did:'DID 규격', hanging:'행잉배너 규격', stand:'스탠드배너 규격',
+  downloads:'다운로드 파일 관리'
 }
 
 function goTab(tab) {
@@ -977,6 +1084,112 @@ document.addEventListener('click', e => {
     document.body.style.overflow = ''
   }
 })
+
+// ── 다운로드 파일 관리 ─────────────────────────────
+async function loadDownloadFiles() {
+  try {
+    const files = await apiFetch('/api/downloads/all')
+    const tbody = document.getElementById('downloads-tbody')
+    if (!files.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">등록된 파일이 없습니다.</td></tr>'
+      return
+    }
+    tbody.innerHTML = files.map(f => `
+      <tr>
+        <td style="text-align:center;">${f.sort_order}</td>
+        <td style="text-align:center;font-size:20px;">${f.icon || '📋'}</td>
+        <td><strong>${f.title}</strong></td>
+        <td style="color:var(--charcoal-soft);font-size:12px;">${f.description}</td>
+        <td style="font-size:12px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          ${f.file_url ? `<a href="${f.file_url}" target="_blank" style="color:var(--sky);">🔗 ${f.file_label || '링크'}</a>` : '<span style="color:#aaa;">미등록</span>'}
+          ${f.extra_label && f.extra_url ? `<br><a href="${f.extra_url}" target="_blank" style="color:var(--charcoal-soft);font-size:11px;">+ ${f.extra_label}</a>` : ''}
+          ${f.extra_label && !f.extra_url ? `<br><span style="color:#ccc;font-size:11px;">${f.extra_label} (미등록)</span>` : ''}
+        </td>
+        <td style="text-align:center;">
+          <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;${f.is_active ? 'background:#E8F8F0;color:#1E8449;' : 'background:#F5F5F5;color:#999;'}">${f.is_active ? '표시' : '숨김'}</span>
+        </td>
+        <td>
+          <button class="btn-icon" onclick="openEditDownloadModal(${f.id})" title="수정">✏️</button>
+          <button class="btn-icon" onclick="deleteDownload(${f.id},'${f.title.replace(/'/g,"\\'")}');" title="삭제" style="color:#C0392B;">🗑</button>
+        </td>
+      </tr>
+    `).join('')
+  } catch(e) {
+    document.getElementById('downloads-tbody').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--charcoal-soft);">불러오기 실패</td></tr>'
+  }
+}
+
+function openAddDownloadModal() {
+  currentDownloadId = null
+  document.getElementById('download-modal-title').textContent = '다운로드 파일 추가'
+  document.getElementById('dl-icon').value = '📋'
+  document.getElementById('dl-title').value = ''
+  document.getElementById('dl-desc').value = ''
+  document.getElementById('dl-file-url').value = ''
+  document.getElementById('dl-file-label').value = '📥 가이드 PDF'
+  document.getElementById('dl-extra-url').value = ''
+  document.getElementById('dl-extra-label').value = ''
+  document.getElementById('dl-sort').value = '99'
+  document.getElementById('dl-active').value = '1'
+  document.getElementById('modal-download').classList.add('active')
+}
+
+async function openEditDownloadModal(id) {
+  try {
+    const files = await apiFetch('/api/downloads/all')
+    const f = files.find(x => x.id === id)
+    if (!f) return
+    currentDownloadId = id
+    document.getElementById('download-modal-title').textContent = '다운로드 파일 수정'
+    document.getElementById('dl-icon').value = f.icon || '📋'
+    document.getElementById('dl-title').value = f.title || ''
+    document.getElementById('dl-desc').value = f.description || ''
+    document.getElementById('dl-file-url').value = f.file_url || ''
+    document.getElementById('dl-file-label').value = f.file_label || '📥 가이드 PDF'
+    document.getElementById('dl-extra-url').value = f.extra_url || ''
+    document.getElementById('dl-extra-label').value = f.extra_label || ''
+    document.getElementById('dl-sort').value = f.sort_order || 99
+    document.getElementById('dl-active').value = String(f.is_active ?? 1)
+    document.getElementById('modal-download').classList.add('active')
+  } catch(e) { showToast('불러오기 실패', 'error') }
+}
+
+async function saveDownload() {
+  const title = document.getElementById('dl-title').value.trim()
+  if (!title) { showToast('제목을 입력해주세요.', 'error'); return }
+  const body = {
+    icon: document.getElementById('dl-icon').value.trim() || '📋',
+    title,
+    description: document.getElementById('dl-desc').value.trim(),
+    file_url: document.getElementById('dl-file-url').value.trim(),
+    file_label: document.getElementById('dl-file-label').value.trim() || '📥 다운로드',
+    extra_url: document.getElementById('dl-extra-url').value.trim(),
+    extra_label: document.getElementById('dl-extra-label').value.trim(),
+    sort_order: Number(document.getElementById('dl-sort').value) || 99,
+    is_active: Number(document.getElementById('dl-active').value)
+  }
+  try {
+    if (currentDownloadId) {
+      await apiFetch('/api/downloads/' + currentDownloadId, { method: 'PUT', body: JSON.stringify(body) })
+      showToast('수정되었습니다.')
+    } else {
+      await apiFetch('/api/downloads', { method: 'POST', body: JSON.stringify(body) })
+      showToast('추가되었습니다.')
+    }
+    closeModal('modal-download')
+    loadDownloadFiles()
+  } catch(e) { showToast('저장 실패', 'error') }
+}
+
+async function deleteDownload(id, title) {
+  if (!confirm(`"${title}" 항목을 삭제하시겠습니까?`)) return
+  try {
+    await apiFetch('/api/downloads/' + id, { method: 'DELETE' })
+    showToast('삭제되었습니다.')
+    loadDownloadFiles()
+  } catch(e) { showToast('삭제 실패', 'error') }
+}
 
 // ── 토스트 ─────────────────────────────────────────
 function showToast(msg, type = '') {
